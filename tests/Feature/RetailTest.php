@@ -282,4 +282,38 @@ class RetailTest extends TestCase
         $this->get('/orders?channel=online')->assertViewHas('counts', fn ($counts) => $counts->sum() === 1 && $counts->has('awaiting_confirmation'));
         $this->travelBack();
     }
+
+    public function test_staff_report_groups_split_payments_and_partial_returns_once()
+    {
+        $other = $this->item($this->shop, 'B');
+        $this->postJson('/orders', $this->cart([
+            'lines' => [['product_id' => $other->id, 'quantity' => 1], ['product_id' => $this->p->id, 'quantity' => 1]],
+            'payments' => ['cash' => 300000, 'transfer' => 350000], 'discount' => 50000, 'discount_reason' => 'Thành viên',
+        ]))->assertOk();
+        $order = Order::first();
+        $this->postJson('/orders/'.$order->id.'/return', ['returns' => [$order->items()->first()->id => 1], 'reason' => 'Sai size'])->assertRedirect();
+        $this->get('/reports/staff')->assertOk()->assertViewHas('total', fn ($t) => $t['sold'] === 1 && $t['units'] === 2 && $t['gross'] === 700000 && $t['refunds'] === 325000
+            && $t['revenue'] === 325000 && $t['cash'] === -25000 && $t['transfer'] === 350000 && $t['net'] === 325000);
+        $this->get('/reports/staff?by=cashier')->assertOk()->assertViewHas('total', fn ($t) => $t['sold'] === 1 && $t['received'] === 650000 && $t['net'] === 325000);
+        $this->get('/reports/staff?channel=online')->assertViewHas('total', fn ($t) => $t['net'] === 0);
+        $this->get('/reports/staff?from=2026-04-12&to=2026-04-10')->assertSessionHasErrors('to');
+    }
+
+    public function test_staff_report_separates_collection_date_and_employee_from_order_creation()
+    {
+        $this->postJson('/orders', $this->cart())->assertOk();
+        $collector = User::factory()->create(['name' => '=test']);
+        $this->shop->users()->attach($collector, ['role' => 'cashier']);
+        DB::table('payments')->update(['user_id' => $collector->id, 'created_at' => '2025-05-31 17:00:00']);
+        $url = '/reports/staff?by=cashier&from=2025-06-01&to=2025-06-01&staff='.$collector->id;
+        $this->get($url)->assertOk()->assertViewHas('total', fn ($t) => $t['net'] === 700000);
+        $this->assertStringContainsString("'=test", $this->get($url.'&export=csv')->streamedContent());
+        $this->get('/reports/staff?staff='.$collector->id)->assertViewHas('total', fn ($t) => $t['net'] === 0);
+        $other = Shop::create(['name' => 'Khác']);
+        $other->users()->attach($this->user, ['role' => 'manager']);
+        $this->post('/shops/select', ['shop_id' => $other->id]);
+        $this->get('/reports/staff')->assertViewHas('total', fn ($t) => $t['net'] === 0);
+        $this->get($url)->assertSessionHasErrors('staff');
+        $this->actingAs($collector)->withSession(['shop_id' => $this->shop->id])->get('/reports/staff?export=csv')->assertForbidden();
+    }
 }

@@ -14,6 +14,7 @@
 <div class="title">
     <div class="flex"><h1>Tổng quan</h1><span class="muted context">{{ $store->branch->warehouse }}</span></div>
     <form class="flex">
+        <a class="btn" href="{{ route('reports.staff',['from'=>$first->toDateString(), 'to'=>$today->toDateString()]) }}"><x-i name="Table2"/> Theo nhân viên</a>
         <span class="period"><x-i name="CalendarDays"/> {{ $period }}</span>
         <select aria-label="Khoảng thời gian" name="days" data-submit>
             @foreach([1,7,14,30] as $d)<option @selected($span===$d) value="{{ $d }}">{{ $d===1?'Hôm nay':$d.' ngày qua' }}</option>@endforeach

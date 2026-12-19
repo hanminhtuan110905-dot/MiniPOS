@@ -4,6 +4,14 @@
 
 ## Xem nhanh
 
+**Báo cáo → Doanh thu theo nhân viên** cho chủ cửa hàng và quản lý. Chọn khoảng ngày, kênh bán và nhân viên, sau đó bấm **Lọc**. Có thể sắp xếp, ẩn cột, in và xuất CSV. Ảnh minh họa dùng dữ liệu mẫu.
+
+![Báo cáo theo nhân viên, doanh thu sau trả và các phương thức thanh toán](docs/screenshots/staff.png)
+
+- **Người lập đơn** tính theo ngày tạo đơn, chỉ gồm đơn hoàn thành hoặc đã trả hàng. Tổng bán là giá trị trước chiết khấu. Doanh thu sau trả đã trừ chiết khấu và giá trị trả hàng. Thực thu cộng các khoản đã ghi nhận của những đơn này, kể cả thu hoặc hoàn sau kỳ.
+- **Thu ngân** tính theo ngày giao dịch và người thực thu hoặc hoàn tiền. Ví dụ, một đơn COD lập hôm qua được thu hôm nay sẽ xuất hiện trong báo cáo thu ngân hôm nay.
+- **Kiểm kê tiền** đối chiếu số tiền nhập với tiền mặt của bộ lọc đang áp dụng. Công cụ này không ghi phiếu chốt ca. Khi đối chiếu tiền theo ca, chọn thu ngân, tính riêng tiền đầu ca và thu chi ngoài bán hàng.
+
 Tại quầy, nhân viên có thể tìm mã theo màu và kích cỡ, treo hóa đơn rồi mở lại, áp dụng giảm giá và thanh toán. Khi có đơn giao hàng, chọn **Đơn hàng → Chờ xuất kho** để kiểm tra các đơn đã giữ hàng.
 
 ![Quầy bán hàng với giỏ hàng, chọn nhanh theo màu và size, tính tiền thừa](docs/screenshots/pos.png)
@@ -53,7 +61,7 @@ Với MySQL hoặc MariaDB, tạo database riêng, đặt `DB_CONNECTION=mysql` 
 
 1. Đăng ký chủ cửa hàng. Trong **Cài đặt**, cập nhật thông tin in trên hóa đơn và tạo mã mời cho từng nhân viên. Mã dùng một lần, còn hiệu lực 24 giờ.
 2. Vào **Sản phẩm**, thêm các mã áo theo màu và size. Có thể tải mẫu CSV, nhập tối đa 1.000 dòng mỗi đợt và kiểm tra 20 dòng hợp lệ đầu tiên trước khi xác nhận. Dòng lỗi và mã trùng được báo riêng.
-3. Mở **Bán hàng**, quét SKU hoặc tìm theo tên. F2 tìm hàng, F4 tìm khách, F9 thanh toán, F10 treo đơn. Giỏ tạm được lưu trong phiên của tab trình duyệt, chưa giữ hàng.
+3. Mở **Kênh bán → Bán tại quầy**, quét SKU hoặc tìm theo tên. F2 tìm hàng, F4 tìm khách, F9 thanh toán, F10 treo đơn. Giỏ tạm được lưu trong phiên của tab trình duyệt, chưa giữ hàng.
 4. Thử bán 2 áo giá 350.000 đ bằng 300.000 đ tiền mặt và 400.000 đ chuyển khoản. Giao dịch ngoài tiền mặt cần nhân viên kiểm tra và xác nhận. Có thể ghi nợ phần thiếu cho khách có số điện thoại.
 5. Tạo đơn COD, xác nhận và mở **Kho hàng**. Bấm số đang giữ để xem đơn liên quan. Hủy trước khi xuất sẽ trả lại số có thể bán. Chỉ khi xác nhận đã thu COD thì hệ thống mới ghi nhận tiền.
 6. Mở **Đơn hàng** để in hóa đơn bán lẻ, thu nợ hoặc ghi nhận trả hàng. Quyền quản lý cho phép trả hàng theo dòng và hủy toàn bộ hóa đơn trong ngày khi chưa trả một phần.

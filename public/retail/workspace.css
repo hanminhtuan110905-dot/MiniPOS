@@ -1,0 +1,553 @@
+/* Thanh công cụ và điều hướng dùng chung cho khu vực bán hàng. */
+:root {
+    --head: calc(39px + var(--menu));
+    --ink: #202832;
+    --line: #dce1e5;
+    --blue: #1466b2;
+    --teal: #007e70;
+}
+header {
+    background: #252930;
+    gap: 18px;
+    border: none;
+}
+header .brand,
+header .brand span,
+header .shop-link,
+header .profile summary,
+header #nav-toggle {
+    color: #fff;
+}
+header .brand {
+    font-size: 19px;
+    letter-spacing: -0.4px;
+}
+header .brand svg {
+    width: 24px;
+    height: 23px;
+}
+header .shop-link {
+    margin-left: auto;
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+}
+header .profile b {
+    font-size: 13px;
+}
+header .avatar {
+    width: 23px;
+    height: 23px;
+    background: #484f5b;
+    font-size: 12px;
+}
+header .tools {
+    margin-left: 0;
+    gap: 14px;
+}
+header .tools .btn {
+    min-height: 28px;
+    padding: 3px 10px;
+    font-weight: 500;
+    font-size: 13px;
+    background: transparent;
+    color: white;
+    border: 1px solid #535c68;
+}
+header .tools .btn:hover {
+    background: #414854;
+}
+header .tools .good .icon {
+    color: #66d9ad;
+    stroke-width: 2.6;
+}
+header .global {
+    height: 28px;
+    flex-basis: 365px;
+    background: #393f49;
+    color: #f2f4f8;
+    border: 1px solid #4a515c;
+}
+.global input {
+    padding: 2px 10px;
+}
+.global button:hover {
+    color: white;
+}
+.global select {
+    border-color: #58606b;
+}
+.global select option {
+    background: #fff;
+    color: #1a2328;
+}
+.global input::placeholder {
+    color: #c2c9d2;
+}
+#main-menu {
+    background: #fff;
+    color: var(--ink);
+    border-bottom: 1px solid #cfd4d9;
+    box-shadow: 0 1px 3px #1923330a;
+}
+.nav-item > a,
+.nav-more {
+    color: inherit;
+}
+.nav-item.current {
+    background: #e6eff9;
+    color: #185994;
+    box-shadow: none;
+}
+.nav-item:hover,
+.nav-item:has(.nav-more[aria-expanded="true"]),
+.nav-more:hover {
+    background: #eef3f8;
+    color: #165a9e;
+}
+.nav-more {
+    min-width: 26px;
+    padding: 0 9px 0 1px;
+}
+.nav-more .icon {
+    width: 14px;
+}
+.branch {
+    color: #526071;
+}
+@media (min-width: 961px) {
+    .nav-item > a .icon {
+        display: none;
+    }
+    .nav-item > a {
+        padding-left: 14px;
+        font-weight: 550;
+    }
+    #main-menu {
+        padding: 0 12px;
+    }
+}
+@media (max-width: 1090px) {
+    header .tools {
+        margin-left: auto;
+    }
+}
+.work .primary {
+    background: var(--teal);
+    color: #fff;
+}
+.work .primary:hover {
+    background: #00695d;
+}
+.work section {
+    border-radius: 2px;
+}
+.work:not(.till) main > section:not(.receipt) table :is(td, th) + :is(td, th) {
+    border-left: 1px solid var(--line);
+}
+.work table th {
+    background: #f5f6f8;
+    color: #27313c;
+}
+.work tbody tr:hover {
+    background: #f2f8ff;
+}
+.work .filters {
+    gap: 8px;
+}
+@media (max-width: 760px) {
+    header .tools .btn {
+        padding: 3px 6px;
+        font-size: 12px;
+    }
+    header .tools {
+        gap: 8px;
+    }
+    header .brand {
+        font-size: 17px;
+    }
+    header .brand svg {
+        width: 20px;
+    }
+    header {
+        gap: 6px;
+    }
+}
+
+/* Báo cáo giữ nguyên thứ tự cột khi cuộn ngang. */
+.staff-report {
+    overflow: visible;
+    --grid: #d7dce1;
+    margin: 5px 6px;
+}
+.report-head,
+.report-actions,
+.report-query,
+.date-pair,
+.report-run,
+.report-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.report-head,
+.report-actions,
+.report-foot,
+.report-query {
+    flex-wrap: wrap;
+}
+.report-head {
+    justify-content: space-between;
+    padding: 20px 16px 14px;
+    gap: 16px;
+}
+.report-head h1 {
+    font-size: 17px;
+    font-weight: 600;
+}
+.report-query {
+    margin-left: auto;
+}
+.report-query label,
+.date-pair {
+    border: 1px solid #c2cad1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 37px;
+    position: relative;
+    gap: 4px;
+    background: white;
+}
+.report-query label > span,
+.date-pair > span {
+    background: #fff;
+    color: #485561;
+    font-weight: 400;
+    font-size: 12px;
+    padding: 0 4px;
+    position: absolute;
+    left: 7px;
+    top: -10px;
+}
+.report-query select,
+.date-pair input {
+    border: 0;
+    background: transparent;
+    font-weight: 400;
+    padding: 3px 8px;
+    font-size: 13.5px;
+    min-height: 31px;
+}
+.report-query select {
+    width: 151px;
+}
+.report-query [name="staff"] {
+    width: 185px;
+}
+.date-pair input {
+    width: 133px;
+}
+.report-run {
+    gap: 0;
+}
+.report-run .primary {
+    border-radius: 4px 0 0 4px;
+    min-height: 37px;
+    padding: 5px 17px;
+    font-weight: 500;
+}
+.report-run summary.primary {
+    border-left: 1px solid #ffffff42;
+    border-radius: 0 4px 4px 0;
+    padding: 5px 8px;
+}
+.staff-report summary.btn {
+    display: flex;
+    list-style: none;
+}
+.staff-report summary::-webkit-details-marker {
+    display: none;
+}
+.staff-report details {
+    position: relative;
+}
+.report-pop {
+    display: grid;
+    position: absolute;
+    z-index: 6;
+    top: calc(100% + 4px);
+    right: 0;
+    background: white;
+    border: 1px solid var(--grid);
+    box-shadow: 0 3px 12px #1e27301c;
+    padding: 5px 0;
+    min-width: 175px;
+    max-height: 55vh;
+    overflow: auto;
+    border-radius: 4px;
+}
+.report-pop a,
+.report-pop label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px 13px;
+    font-weight: 400;
+    color: var(--ink);
+}
+.report-pop a:hover,
+.report-pop label:hover {
+    background: #ecf3fb;
+    text-decoration: none;
+}
+.report-actions {
+    padding: 0 16px 13px;
+    gap: 9px;
+}
+.report-actions details {
+    margin-left: auto;
+}
+.report-actions :is(.btn, button) {
+    font-size: 13.5px;
+    font-weight: 500;
+    border-color: #cbd1d7;
+    min-height: 32px;
+}
+.report-actions .icon {
+    width: 16px;
+    height: 16px;
+}
+.report-scroll {
+    overflow: auto;
+    max-height: calc(100dvh - 275px);
+    min-height: 0;
+}
+.report-scroll table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.5px;
+}
+.report-scroll thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+.report-scroll :is(td, th) {
+    border-bottom: 1px solid var(--grid);
+    padding: 9px 8px;
+    text-align: right;
+}
+.report-scroll thead tr:first-child th {
+    text-align: center;
+    border-top: 1px solid var(--grid);
+    white-space: normal;
+    padding: 10px 5px;
+    background: #f7f8fa;
+}
+.report-scroll thead button {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    white-space: normal;
+    gap: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    width: 100%;
+    line-height: 1.45;
+}
+.report-scroll thead button .icon {
+    height: 13px;
+    width: 12px;
+    flex: none;
+    color: #7e8994;
+}
+.report-scroll [aria-sort="descending"] button,
+.report-scroll [aria-sort="ascending"] button {
+    color: #115b9d;
+}
+.report-scroll [aria-sort="descending"] button svg,
+.report-scroll [aria-sort="ascending"] button svg {
+    display: none;
+}
+.report-scroll [aria-sort="descending"] button:before {
+    content: "↓";
+}
+.report-scroll [aria-sort="ascending"] button:before {
+    content: "↑";
+}
+.report-refs td {
+    background: #fafbfc;
+    text-align: center;
+    color: #526171;
+    font-size: 12px;
+    padding: 6px;
+}
+.report-total td,
+.report-total th {
+    background: #eff3f7 !important;
+    font-weight: 650;
+}
+.report-scroll tbody th {
+    background: inherit;
+    min-width: 155px;
+    text-align: left;
+    font-weight: 500;
+}
+.report-scroll tbody td,
+.report-scroll tbody th {
+    padding: 11px 8px;
+}
+.report-scroll tbody tr {
+    background: #fff;
+}
+.report-scroll tbody tr:hover {
+    background: #f1f7fd;
+}
+.report-scroll tbody tr:last-child td {
+    border-bottom: 1px solid var(--grid);
+}
+.report-scroll tbody [data-col="net"] {
+    font-weight: 600;
+}
+.report-scroll tr > :first-child {
+    width: 38px;
+    text-align: center;
+}
+.report-scroll tr > :nth-child(2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 1px 0 0 var(--grid);
+}
+.report-foot {
+    padding: 10px 14px;
+    justify-content: space-between;
+    color: #536371;
+    font-size: 12.5px;
+}
+.report-none {
+    padding: 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--grid);
+}
+#cash-check form {
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+}
+#cash-check h2 {
+    padding: 0;
+    border: none;
+    min-height: auto;
+    font-size: 17px;
+}
+#cash-check output {
+    font-weight: 600;
+}
+@media (max-width: 1220px) {
+    .report-query {
+        margin-left: 0;
+    }
+    .report-scroll {
+        max-height: max(280px, calc(100dvh - 315px));
+    }
+}
+@media (max-width: 960px) {
+    .staff-report {
+        margin: 0;
+    }
+    .report-query {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 9px;
+        width: 100%;
+    }
+    .date-pair {
+        grid-column: 1/-1;
+    }
+    .date-pair input,
+    .report-query select,
+    .report-query [name="staff"] {
+        width: 100%;
+    }
+    .report-run button {
+        flex: 1;
+    }
+    .report-actions {
+        gap: 5px;
+    }
+    .report-actions :is(button, .btn) {
+        font-size: 12px;
+        padding: 4px 7px;
+    }
+    .report-actions > :not(details) .icon {
+        display: none;
+    }
+    .report-actions,
+    .report-head {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    .report-scroll tbody th {
+        max-width: 130px;
+        min-width: 108px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .report-scroll table {
+        min-width: 1140px;
+    }
+    .report-scroll {
+        max-height: max(290px, calc(100dvh - 390px));
+    }
+}
+@media (max-width: 389px) {
+    .report-actions :is(button, .btn) {
+        padding: 4px;
+        font-size: 11px;
+    }
+}
+@media print {
+    @page report {
+        size: landscape;
+        margin: 10mm;
+    }
+    .staff-report {
+        page: report;
+        border: none;
+        margin: 0;
+    }
+    .report-head {
+        justify-content: center;
+    }
+    .report-scroll {
+        overflow: visible;
+        max-height: none;
+        margin-top: 12px;
+    }
+    .report-scroll table {
+        width: 100%;
+        min-width: 0;
+    }
+    .report-scroll :is(td, th, button),
+    .report-scroll tbody :is(th, td) {
+        font-size: 9px;
+        padding: 4px 2px;
+        min-width: 0;
+        white-space: normal;
+    }
+    .report-scroll thead,
+    .report-scroll tr > :nth-child(2) {
+        position: static;
+    }
+    .report-scroll button .icon {
+        display: none;
+    }
+    .report-scroll tr {
+        break-inside: avoid;
+    }
+}

@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · MiniPOS</title>
-    <link rel="stylesheet" href="{{ asset('retail/style.css') }}?v=desk1">
-    <script defer src="{{ asset('retail/app.js') }}?v=desk1"></script>
+    <link rel="stylesheet" href="{{ asset('retail/style.css') }}?v=grid2">
+    <link rel="stylesheet" href="{{ asset('retail/workspace.css') }}?v=grid2">
+    <script defer src="{{ asset('retail/app.js') }}?v=grid2"></script>
     @stack('head')
 </head>
 <body class="{{ isset($store) ? 'work' : 'entry' }} {{ request()->routeIs('pos') ? 'till' : '' }}">
@@ -14,9 +15,6 @@
 <header>
     <button id="nav-toggle" aria-label="Menu" aria-controls="main-menu" class="plain"><x-i name="Menu"/></button>
     <x-brand/>
-    <a class="shop-link" href="{{ route('shops.index') }}" title="Đổi cửa hàng">
-        <x-i name="Store"/><span>{{ $store->shop->name }}</span><x-i name="ChevronDown"/>
-    </a>
     <form class="global" action="{{ route('orders.index') }}">
         <select aria-label="Tìm trong" id="scope">
             <option value="{{ route('orders.index') }}">Đơn hàng</option>
@@ -52,6 +50,11 @@
                 ['Sắp hết hàng', 'inventory', ['filter'=>'low']],
                 ['Hết hàng', 'inventory', ['filter'=>'empty']],
             ],
+            'reports.staff' => [
+                ['Doanh thu theo nhân viên', 'reports.staff', []],
+                ['Thực thu theo thu ngân', 'reports.staff', ['by'=>'cashier']],
+                ['Thu tiền theo kênh', 'dashboard', []],
+            ],
             'customers' => [
                 ['Danh sách khách hàng', 'customers', []],
                 ['Thêm khách hàng', 'customers', ['new'=>1]],
@@ -61,11 +64,12 @@
     <nav id="main-menu" aria-label="Chức năng">
         @foreach([
             ['dashboard','Tổng quan','manage','LayoutDashboard','dashboard'],
-            ['pos','Bán hàng','sell','ShoppingCart','pos'],
-            ['orders.index','Đơn hàng',null,'ReceiptText','orders.*'],
             ['products.index','Sản phẩm',null,'Package','products.*','catalog.*'],
             ['inventory','Kho hàng',null,'Warehouse','inventory','card'],
+            ['pos','Kênh bán','sell','ShoppingCart','pos'],
+            ['orders.index','Đơn hàng',null,'ReceiptText','orders.*'],
             ['customers','Khách hàng','sell','UserRound','customers'],
+            ['reports.staff','Báo cáo','manage','ChartNoAxesCombined','reports.*'],
             ['team','Cài đặt','team','Settings','team'],
         ] as $menu)
             @continue($menu[2] && !$store->can($menu[2]))
@@ -85,9 +89,12 @@
         @endforeach
         <span class="branch"><x-i name="MapPin"/> {{ $store->branch->name }}</span>
     </nav>
+    <a class="shop-link" href="{{ route('shops.index') }}" title="Đổi cửa hàng">
+        <x-i name="Store"/><span>{{ $store->shop->name }}</span><x-i name="ChevronDown"/>
+    </a>
     <div class="tools">
         @if($store->can('sell') && !request()->routeIs('pos'))
-            <a class="btn good" href="{{ route('pos') }}"><x-i name="Monitor"/> Bán tại quầy</a>
+            <a class="btn good" href="{{ route('pos') }}"><x-i name="Plus"/> Bán tại quầy</a>
         @elseif(request()->routeIs('pos'))
             <a class="btn" href="{{ route('orders.index') }}"><x-i name="History"/> Đơn hàng</a>
         @endif

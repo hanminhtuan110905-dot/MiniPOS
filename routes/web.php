@@ -7,6 +7,7 @@ use App\Http\Controllers\MiniPos\DashboardController;
 use App\Http\Controllers\MiniPos\OrderController;
 use App\Http\Controllers\MiniPos\ProductController;
 use App\Http\Controllers\MiniPos\ShopController;
+use App\Http\Controllers\MiniPos\StaffReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
@@ -25,6 +26,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('minipos.shop')->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+        Route::get('reports/staff', StaffReportController::class)->name('reports.staff');
         Route::get('settings', [ShopController::class, 'team'])->name('team');
         Route::post('settings', [ShopController::class, 'settings'])->name('settings');
         Route::post('settings/invite', [ShopController::class, 'invite'])->middleware('throttle:15,1')->name('invite');
