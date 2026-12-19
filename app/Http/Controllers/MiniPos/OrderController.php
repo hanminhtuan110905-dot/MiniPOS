@@ -1,25 +1,86 @@
 <?php
+
 namespace App\Http\Controllers\MiniPos;
+
 use App\Http\Controllers\Controller;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\StockMovement;
+use App\Retail\Sales;
+use App\Retail\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-class OrderController extends Controller {
- private function scoped(Request $r,Order $o): Order {abort_unless($o->shop_id===$r->session()->get('shop_id'),404);return $o;}
- public function index(Request $r,string $queue){$id=$r->session()->get('shop_id');$status=$queue==='a'?'ready':'awaiting_confirmation';return view('minipos.orders',['queue'=>$queue,'orders'=>Order::where('shop_id',$id)->where('status',$status)->with('items.product')->latest()->paginate(20),'products'=>Product::where('shop_id',$id)->orderBy('name')->get()]);}
- public function store(Request $r){
-  $v=$r->validate(['customer_name'=>'required|string|max:120','customer_phone'=>'nullable|string|max:30','payment_method'=>'required|in:cod,cash','product_id'=>'required|integer','quantity'=>'required|integer|min:1|max:10000']);$shop=$r->session()->get('shop_id');
-  DB::transaction(function()use($v,$shop){$p=Product::where('shop_id',$shop)->whereKey($v['product_id'])->lockForUpdate()->firstOrFail();if($p->available<$v['quantity'])throw ValidationException::withMessages(['quantity'=>'Không đủ tồn khả dụng']);
-   // COD awaits phone confirmation: no reservation until confirmed. Manual cash orders are marked ready, not paid by gateway.
-   $ready=$v['payment_method']==='cash';$o=Order::create(['shop_id'=>$shop,'code'=>'MP-'.strtoupper(Str::random(12)),'customer_name'=>$v['customer_name'],'customer_phone'=>$v['customer_phone']??null,'payment_method'=>$v['payment_method'],'payment_status'=>$ready?'paid_manual':'unpaid','status'=>$ready?'ready':'awaiting_confirmation','total'=>$p->price*$v['quantity']]);
-   $o->items()->create(['product_id'=>$p->id,'quantity'=>$v['quantity'],'unit_price'=>$p->price]);if($ready)$p->increment('reserved',$v['quantity']);
-  });return back()->with('ok','Đã tạo đơn');
- }
- public function confirm(Request $r,Order $order){$this->scoped($r,$order);DB::transaction(function()use($order){$o=Order::whereKey($order->id)->lockForUpdate()->firstOrFail();if($o->status!=='awaiting_confirmation')throw ValidationException::withMessages(['order'=>'Đơn đã được xử lý']);foreach($o->items()->orderBy('product_id')->get() as $item){$p=Product::whereKey($item->product_id)->lockForUpdate()->firstOrFail();if($p->available<$item->quantity)throw ValidationException::withMessages(['order'=>'Không đủ tồn để xác nhận đơn']);$p->increment('reserved',$item->quantity);}$o->update(['status'=>'ready']);});return back()->with('ok','Đã xác nhận, chuyển sang trang A');}
- public function cancel(Request $r,Order $order){$this->scoped($r,$order);DB::transaction(function()use($order){$o=Order::whereKey($order->id)->lockForUpdate()->firstOrFail();if(!in_array($o->status,['ready','awaiting_confirmation'],true))throw ValidationException::withMessages(['order'=>'Không thể hủy đơn này']);if($o->status==='ready')foreach($o->items()->orderBy('product_id')->get() as $item){$p=Product::whereKey($item->product_id)->lockForUpdate()->firstOrFail();if($p->reserved<$item->quantity)throw ValidationException::withMessages(['order'=>'Tồn giữ chỗ không hợp lệ']);$p->decrement('reserved',$item->quantity);}$o->update(['status'=>'cancelled']);});return back()->with('ok','Đã hủy đơn, vẫn lưu lịch sử');}
- public function dispatch(Request $r,Order $order){$this->scoped($r,$order);DB::transaction(function()use($order,$r){$o=Order::whereKey($order->id)->lockForUpdate()->firstOrFail();if($o->status!=='ready')throw ValidationException::withMessages(['order'=>'Đơn chưa sẵn sàng xuất kho']);foreach($o->items()->orderBy('product_id')->get() as $item){$p=Product::whereKey($item->product_id)->lockForUpdate()->firstOrFail();if($p->reserved<$item->quantity||$p->stock_on_hand<$item->quantity)throw ValidationException::withMessages(['order'=>'Số tồn không hợp lệ']);$p->decrement('reserved',$item->quantity);$p->decrement('stock_on_hand',$item->quantity);StockMovement::create(['shop_id'=>$o->shop_id,'product_id'=>$p->id,'order_id'=>$o->id,'user_id'=>$r->user()->id,'type'=>'dispatch','quantity'=>-$item->quantity]);}$o->update(['status'=>'dispatched']);});return back()->with('ok','Đã xuất kho');}
+use Illuminate\Validation\Rule;
+
+class OrderController extends Controller
+{
+    public function pos(Store $s)
+    {
+        $s->check('sell');
+
+        return view('minipos.pos');
+    }
+
+    public function index(Request $r, Store $s, ?string $queue = null)
+    {
+        $q = $s->orders()->with('items');
+        $status = ['a' => 'ready', 'b' => 'awaiting_confirmation'][$queue] ?? $r->query('status');
+        if ($status) {
+            $q->where('status', $status);
+        }
+        if ($r->filled('pay')) {
+            $q->where('payment_status', $r->string('pay')->toString());
+        }
+        if ($r->filled('customer')) {
+            $q->where('customer_id', $r->integer('customer'));
+        }
+        if ($r->filled('q')) {
+            $term = '%'.$r->string('q')->trim().'%';
+            $q->where(fn ($b) => $b->where('code', 'like', $term)->orWhere('customer_name', 'like', $term)->orWhere('customer_phone', 'like', $term));
+        }
+        $orders = $q->latest('id')->paginate(25)->withQueryString();
+        $counts = $s->orders()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+
+        return view('minipos.orders', compact('orders', 'status', 'counts'));
+    }
+
+    public function show(Store $s, int $order)
+    {
+        $o = $s->orders()->with('items.product')->findOrFail($order);
+        $events = DB::table('order_events as e')->leftJoin('users as u', 'u.id', '=', 'e.user_id')->select('e.*', 'u.name')->where('order_id', $o->id)->orderBy('e.id')->get();
+        $payments = DB::table('payments')->where('shop_id', $s->id)->where('order_id', $o->id)->orderBy('id')->get();
+
+        return view('minipos.receipt', compact('o', 'events', 'payments'));
+    }
+
+    public function store(Request $r, Sales $sales)
+    {
+        $legacy = ! $r->has('lines') && $r->has('product_id');
+        if ($legacy) {
+            $r->merge(['lines' => [$r->only('product_id', 'quantity')]]);
+        }
+        $v = $r->validate([
+            'lines' => 'required|array|min:1|max:100', 'lines.*' => 'array:product_id,quantity,price',
+            'lines.*.product_id' => 'required|integer|min:1|distinct', 'lines.*.quantity' => 'required|integer|between:1,10000',
+            'lines.*.price' => 'sometimes|integer|min:0',
+            'customer_id' => 'nullable|integer', 'customer_name' => 'nullable|string|max:120',
+            'customer_phone' => ['nullable', 'regex:/^[0-9]{8,15}$/', Rule::requiredIf(! $legacy && $r->input('payment_method') === 'cod' && ! $r->filled('customer_id'))], 'address' => 'nullable|string|max:255',
+            'request_key' => ($legacy ? 'sometimes' : 'required').'|uuid', 'note' => 'nullable|string|max:255',
+            'payment_method' => 'required|in:cash,cod,transfer,card,wallet',
+            'payments' => 'sometimes|array:cash,transfer,card,wallet', 'payments.*' => 'integer|between:0,100000000000',
+            'on_credit' => 'sometimes|boolean', 'discount' => 'nullable|integer|between:0,100000000000', 'discount_reason' => 'nullable|string|max:150',
+        ], ['customer_phone.regex' => 'Số điện thoại cần từ 8 đến 15 chữ số.']);
+        $o = $sales->create($v);
+        if ($r->expectsJson()) {
+            return response()->json(['code' => $o->code, 'url' => route('orders.show', $o->id), 'id' => $o->id]);
+        }
+
+        return redirect()->route('orders.show', $o->id)->with('ok', 'Đã tạo đơn '.$o->code);
+    }
+
+    public function change(Request $r, Sales $sales, int $order, string $action)
+    {
+        $v = $r->validate(['action_key' => 'sometimes|uuid', 'reason' => 'nullable|string|max:240', 'method' => 'sometimes|in:cash,transfer,card,wallet',
+            'returns' => 'sometimes|array|max:100', 'returns.*' => 'nullable|integer|min:0|max:10000', 'amount' => 'sometimes|integer|min:1']);
+        $sales->transition($order, $action, $v);
+
+        return back()->with('ok', 'Đã cập nhật đơn hàng.');
+    }
 }

@@ -1,3 +1,52 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title','MiniPOS') · MiniPOS</title><style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#17233b;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}a{text-decoration:none;color:inherit}button,input,select{font:inherit}button{cursor:pointer}.shell{display:flex;min-height:100vh}.sidebar{width:245px;background:#111c36;color:#d6e2fa;padding:26px 17px;flex-shrink:0}.brand{font-size:25px;font-weight:850;color:white;margin:0 12px 30px}.nav a{display:block;padding:13px 15px;border-radius:12px;margin:5px 0}.nav a:hover,.nav a.active{background:#304369;color:white}.main{flex:1;min-width:0;padding:26px 35px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}.muted{color:#6a7690}.card{background:white;border:1px solid #e6eaf2;border-radius:17px;padding:23px;box-shadow:0 4px 16px #1d376509}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.metric{font-size:30px;font-weight:800;margin-top:8px}.btn{border:0;border-radius:10px;background:#265fe0;color:white;padding:10px 16px;font-weight:650}.btn.secondary{background:#e9eef9;color:#254178}.btn.danger{background:#fee5e5;color:#b4232b}.btn:disabled{opacity:.5}input,select{width:100%;padding:10px 12px;border:1px solid #d9e1ed;border-radius:9px;background:white}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:14px 12px;border-bottom:1px solid #edf0f5;font-size:14px}th{font-size:12px;color:#64738c;text-transform:uppercase}.pill{border-radius:30px;background:#edf4ff;color:#2255ad;padding:5px 9px;font-size:12px;display:inline-block}.alert{background:#e6f7ee;color:#17623d;padding:12px 16px;border-radius:10px;margin-bottom:15px}.error{background:#ffebeb;color:#9d2430;padding:12px 16px;border-radius:10px;margin-bottom:15px}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions form{display:inline}.auth{max-width:470px;margin:10vh auto}.auth h1{font-size:32px}.auth .field{margin-bottom:14px}h1{margin:0 0 5px;font-size:28px}h2{font-size:18px;margin:0 0 18px}.foot{font-size:12px;color:#8390a7;margin-top:25px}@media(max-width:900px){.sidebar{width:190px}.main{padding:20px}.grid{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.shell{display:block}.sidebar{width:100%;padding:12px}.brand{margin:0 0 8px;font-size:20px}.nav{display:flex;overflow:auto;gap:6px}.nav a{white-space:nowrap;font-size:12px;padding:9px}.main{padding:15px}.grid,.fields{grid-template-columns:1fr}.top{align-items:flex-start}h1{font-size:24px}}
-</style></head><body>@auth<div class="shell"><aside class="sidebar"><div class="brand">◈ MiniPOS</div><nav class="nav"><a href="{{route('dashboard')}}" class="{{request()->routeIs('dashboard')?'active':''}}">◫ Tổng quan</a><a href="{{route('products.index')}}" class="{{request()->routeIs('products.*')?'active':''}}">▦ Sản phẩm & kho</a><a href="{{route('orders.index','a')}}" class="{{request()->is('orders/a')?'active':''}}">▣ Trang A · Xử lý</a><a href="{{route('orders.index','b')}}" class="{{request()->is('orders/b')?'active':''}}">☷ Trang B · Xác nhận</a><a href="{{route('shops.index')}}">⌂ Chọn cửa hàng</a></nav></aside><main class="main"><div class="top"><div><h1>@yield('heading','MiniPOS')</h1><div class="muted">@yield('subtitle','Quản lý bán hàng đa ngành')</div></div><form method="POST" action="{{route('logout')}}">@csrf<button class="btn secondary">Đăng xuất</button></form></div>@if(session('ok'))<div class="alert">{{session('ok')}}</div>@endif @if($errors->any())<div class="error">{{implode(' · ',$errors->all())}}</div>@endif @yield('content')<div class="foot">MiniPOS v0.2 · Bản phát triển nội bộ, chưa dùng dữ liệu kinh doanh thật</div></main></div>@else @yield('content') @endauth</body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title') · MiniPOS</title>
+    <link rel="stylesheet" href="{{ asset('retail/style.css') }}">
+    <script defer src="{{ asset('retail/app.js') }}"></script>
+    @stack('head')
+</head>
+<body class="{{ isset($store) ? 'work' : 'entry' }}">
+@if(isset($store))
+<header>
+    <x-brand/>
+    <nav aria-label="Chức năng">
+        @foreach([
+            ['dashboard','Tổng quan','manage','dashboard'],
+            ['products.index','Sản phẩm',null,'products.*'],
+            ['inventory','Kho hàng',null,'inventory','card'],
+            ['orders.index','Đơn hàng',null,'orders.*'],
+            ['customers','Khách hàng','sell','customers'],
+            ['team','Cài đặt','team','team'],
+        ] as $menu)
+            @if(!$menu[2] || $store->can($menu[2]))
+                <a class="{{ request()->routeIs(...array_slice($menu,3)) ? 'current':'' }}" href="{{ route($menu[0]) }}">{{ $menu[1] }}</a>
+            @endif
+        @endforeach
+    </nav>
+    <div class="tools">
+        @if($store->can('sell') && !request()->routeIs('pos'))
+            <a class="btn primary" href="{{ route('pos') }}"><x-i name="Monitor"/> Bán hàng</a>
+        @endif
+        <details class="profile">
+            <summary><span class="avatar">{{ mb_strtoupper(mb_substr($store->user->name,0,1)) }}</span><b>{{ $store->shop->name }}</b><x-i name="ChevronDown"/></summary>
+            <div class="dropdown">
+                <strong>{{ $store->user->name }}</strong>
+                <small>{{ $store::ROLES[$store->role] }} · {{ $store->branch->name }}</small>
+                <a href="{{ route('shops.index') }}"><x-i name="Store"/> Đổi / thêm cửa hàng</a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="plain danger">Đăng xuất</button></form>
+            </div>
+        </details>
+    </div>
+</header>
+@endif
+<main>
+    @if(session('ok'))<div class="notice" role="status"><x-i name="CheckCircle2"/> {{ session('ok') }}</div>@endif
+    @if($errors->any())<div class="notice error" role="alert">{{ $errors->first() }}</div>@endif
+    @yield('content')
+</main>
+</body>
+</html>

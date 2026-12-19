@@ -1,59 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MiniPOS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Ứng dụng bán lẻ cho shop thời trang dùng chung kho giữa quầy và đơn giao hàng. Giao diện tiếng Việt, tiền tệ VND. Mỗi shop làm việc với một điểm bán và một kho chính.
 
-## About Laravel
+## Chạy trên Laravel Herd
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Dự án dùng Laravel 12, Blade và JavaScript thuần. Dùng PHP 8.4 hoặc 8.5 với Composer và driver PDO tương ứng. Giao diện trong `public/retail` chạy trực tiếp, không cần mở Vite.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Nâng cấp từ phiên bản cũ
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Sao lưu cơ sở dữ liệu trước khi chạy migration. Giữ nguyên `.env` và `APP_KEY` của ứng dụng. Hãy kiểm tra đúng tên database trước khi cập nhật.
 
-## Learning Laravel
+```powershell
+Set-Location "$env:USERPROFILE\Herd\MiniPOS"
+git status --short
+git fetch origin
+git switch feature/retail-pos
+composer install
+php artisan config:clear
+php artisan migrate
+php artisan view:clear
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Nếu có thay đổi cục bộ, lưu chúng vào commit riêng trước khi đổi nhánh. Không chạy `migrate:fresh` trên dữ liệu của shop.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Mở [minipos.test](http://minipos.test) trong Herd. Mỗi shop cũ được gán điểm bán và kho mặc định. Các đơn và số dư tồn cũ được giữ nguyên. Giao dịch trước ngày nâng cấp chưa có sổ thanh toán chi tiết nên sẽ không được cộng vào biểu đồ thực thu mới.
 
-## Laravel Sponsors
+### Cài mới để thử bằng SQLite trên Windows
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Từ thư mục dự án vừa tải về, chạy các lệnh sau.
 
-### Premium Partners
+```powershell
+composer install
+Copy-Item .env.example .env
+New-Item -ItemType File database/database.sqlite
+php artisan key:generate
+php artisan migrate
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Với MySQL hoặc MariaDB, tạo database riêng, đặt `DB_CONNECTION=mysql` và cấu hình thông tin kết nối trong `.env` trước khi migrate. Thư mục web của máy chủ phải trỏ tới `public`.
 
-## Contributing
+## Thử một ca bán hàng
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Đăng ký chủ cửa hàng. Trong **Cài đặt**, cập nhật thông tin in trên hóa đơn và tạo mã mời cho từng nhân viên. Mã dùng một lần, còn hiệu lực 24 giờ.
+2. Vào **Sản phẩm**, thêm các mã áo theo màu và size. Có thể tải mẫu CSV, nhập tối đa 1.000 dòng mỗi đợt và kiểm tra 20 dòng hợp lệ đầu tiên trước khi xác nhận. Dòng lỗi và mã trùng được báo riêng.
+3. Mở **Bán hàng**, quét SKU hoặc tìm theo tên. F2 tìm hàng, F4 tìm khách, F9 thanh toán, F10 treo đơn. Giỏ tạm được lưu trong phiên của tab trình duyệt, chưa giữ hàng.
+4. Thử bán 2 áo giá 350.000 đ bằng 300.000 đ tiền mặt và 400.000 đ chuyển khoản. Giao dịch ngoài tiền mặt cần nhân viên kiểm tra và xác nhận. Có thể ghi nợ phần thiếu cho khách có số điện thoại.
+5. Tạo đơn COD, xác nhận và mở **Kho hàng**. Bấm số đang giữ để xem đơn liên quan. Hủy trước khi xuất sẽ trả lại số có thể bán. Chỉ khi xác nhận đã thu COD thì hệ thống mới ghi nhận tiền.
+6. Mở **Đơn hàng** để in hóa đơn bán lẻ, thu nợ hoặc ghi nhận trả hàng. Quyền quản lý cho phép trả hàng theo dòng và hủy toàn bộ hóa đơn trong ngày khi chưa trả một phần.
 
-## Code of Conduct
+## Quyền mặc định
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Vai trò | Quyền chính | Giảm giá tối đa |
+| --- | --- | --- |
+| Chủ cửa hàng | Quản lý nhân viên, cửa hàng và toàn bộ nghiệp vụ | 100%* |
+| Quản lý | Quản lý giá, kho, khách và đơn, trả hàng, xem tổng quan | 30% |
+| Thu ngân | Bán hàng, khách hàng, xác nhận COD, thu tiền | 5% |
+| Thủ kho | Xem danh mục, nhập hàng, xem đơn và xuất kho | Không giảm giá |
 
-## Security Vulnerabilities
+\* Số tiền cần trả vẫn phải lớn hơn 0 đồng. Quyền và giá bán được kiểm tra trên máy chủ.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Kiểm tra
 
-## License
+```powershell
+php artisan test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Cấu hình PHPUnit mặc định dùng SQLite trong bộ nhớ. Nếu đặt biến môi trường database cho kiểm thử, chỉ dùng database thử nghiệm riêng vì bộ test tạo lại bảng.
+
+- `app/Retail/Store.php` xác định thành viên, quyền và phạm vi dữ liệu.
+- `app/Retail/Sales.php` xử lý đơn, thanh toán, giữ tồn và hoàn trả trong giao dịch.
+- `app/Retail/Inventory.php` ghi biến động thực tế, giữ chỗ và giá vốn bình quân.
+- `tests/Feature/RetailTest.php` kiểm tra quyền, đơn nhiều mã, thanh toán, trả hàng, CSV và công nợ.
+
+Bản này chưa hỗ trợ quản lý ca, chuyển kho giữa chi nhánh, thanh toán ngân hàng tự động, hóa đơn điện tử hoặc thu phí thuê bao. Hãy thử trên dữ liệu mẫu trước khi vận hành.

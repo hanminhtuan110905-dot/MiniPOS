@@ -1,1 +1,28 @@
-@extends('minipos.layout')@section('heading',$queue==='a'?'Trang A · Chờ xử lý':'Trang B · Chờ xác nhận')@section('subtitle',$queue==='a'?'Đơn đã xác nhận, giữ tồn, chờ xuất kho':'Đơn COD cần gọi khách trước khi xử lý')@section('content')<div class="card" style="margin-bottom:18px"><h2>Tạo đơn thủ công để kiểm thử</h2><form method="POST" action="{{route('orders.store')}}">@csrf<div class="fields"><div><label>Tên khách</label><input name="customer_name" required></div><div><label>Điện thoại</label><input name="customer_phone"></div><div><label>Thanh toán</label><select name="payment_method"><option value="cod">COD → Trang B</option><option value="cash">Tiền mặt (đã thu) → Trang A</option></select></div><div><label>Sản phẩm</label><select name="product_id" required>@foreach($products as $p)<option value="{{$p->id}}">{{$p->name}} (còn {{$p->available}})</option>@endforeach</select></div><div><label>Số lượng</label><input type="number" name="quantity" min="1" value="1" required></div></div><button class="btn" style="margin-top:14px">+ Tạo đơn</button></form><p class="muted" style="font-size:12px">VNPay thực tế chưa tích hợp. Không có nút tự đánh dấu đã thanh toán VNPay.</p></div><div class="card"><h2>Danh sách đơn · {{ $queue==='a'?'A':'B' }}</h2><div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Khách</th><th>Sản phẩm</th><th>Giá trị</th><th>Thao tác</th></tr></thead><tbody>@forelse($orders as $o)<tr><td><strong>{{$o->code}}</strong><div class="muted">{{$o->created_at->format('d/m H:i')}}</div></td><td>{{$o->customer_name}}<div class="muted">{{$o->customer_phone}}</div></td><td>@foreach($o->items as $item)<div>{{$item->product?->name??'Sản phẩm đã xóa'}} × {{$item->quantity}}</div>@endforeach</td><td>{{number_format($o->total,0,',','.')}}đ</td><td><div class="actions">@if($queue==='b')<form method="POST" action="{{route('orders.confirm',$o)}}">@csrf<button class="btn">Xác nhận → A</button></form>@else<form method="POST" action="{{route('orders.dispatch',$o)}}">@csrf<button class="btn">Xuất kho</button></form>@endif<form method="POST" action="{{route('orders.cancel',$o)}}" onsubmit="return confirm('Hủy đơn này?')">@csrf<button class="btn danger">Hủy</button></form></div></td></tr>@empty<tr><td colspan="5">Chưa có đơn hàng</td></tr>@endforelse</tbody></table></div>{{$orders->links()}}</div>@endsection
+@extends('minipos.layout')
+@section('title','Đơn hàng')
+@section('content')
+<div class="title"><h1>Đơn hàng</h1>
+@if($store->can('sell'))<a class="btn good" href="{{ route('pos',['cod'=>1]) }}"><x-i name="Plus"/> Tạo đơn COD</a>@endif
+</div>
+<section>
+<div class="tabs">
+    <a class="{{ !$status?'on':'' }}" href="{{ route('orders.index') }}">Tất cả <small>{{ $counts->sum() }}</small></a>
+    @foreach(\App\Models\Order::STATES as $k=>$text)
+        <a class="{{ $status===$k?'on':'' }}" href="{{ route('orders.index',['status'=>$k]) }}">{{ $text }} <small>{{ $counts[$k]??0 }}</small></a>
+    @endforeach
+</div>
+<form class="filters" action="{{ route('orders.index') }}">
+    @if($status)<input type="hidden" name="status" value="{{ $status }}">@endif
+    @if(request('customer'))<input type="hidden" name="customer" value="{{ request()->integer('customer') }}">@endif
+    <label class="search"><x-i name="Search"/><input type="search" name="q" placeholder="Mã đơn, tên khách, điện thoại" value="{{ request('q') }}"></label>
+    <select name="pay" aria-label="Thanh toán"><option value="">Tất cả thanh toán</option>
+    @foreach(\App\Models\Order::PAY as $k=>$label)
+        <option value="{{ $k }}" @selected(request('pay')===$k)>{{ $label }}{{ $k==='paid_manual'?' (cũ)':'' }}</option>
+    @endforeach
+    </select>
+    <button class="primary"><x-i name="Filter"/> Lọc</button><a href="{{ route('orders.index') }}">Xóa lọc</a>
+</form>
+@include('minipos.order-table',['rows'=>$orders])
+<x-pager :data="$orders" label="đơn"/>
+</section>
+@endsection
