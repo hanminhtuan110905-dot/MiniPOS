@@ -10,7 +10,20 @@
             .replaceAll("<", "&lt;")
             .replaceAll(">", "&gt;")
             .replaceAll('"', "&quot;");
-    const number = (id) => Math.max(0, Math.floor(Number($(id).value) || 0));
+    const number = (id) => Number($(id).value.replaceAll(".", "")) || 0;
+    const moneyFields = ["discount", "given", "bank"];
+    function formatMoney(input) {
+        if (input.value !== "")
+            input.value = number(input.id).toLocaleString("vi-VN");
+    }
+    // Lưu số nguyên, chỉ phân nhóm hàng nghìn khi đã nhập xong.
+    for (const id of moneyFields) {
+        const input = $(id);
+        input.onfocus = () => {
+            input.value = input.value.replaceAll(".", "");
+        };
+        input.onblur = () => formatMoney(input);
+    }
     const key = "minipos:2:" + cfg.shop + ":" + cfg.user;
     const fields = [
         "buyer",
@@ -98,6 +111,15 @@
         $("qty").textContent = b.lines.reduce((sum, p) => sum + p.qty, 0);
         $("subtotal").textContent = fmt(subtotal);
         $("total").textContent = fmt(total);
+        const needed = Math.max(0, total - transfer);
+        let suggestion = needed;
+        for (const button of document.querySelectorAll("[data-round]")) {
+            const multiple = Number(button.dataset.round);
+            suggestion = (Math.floor(suggestion / multiple) + 1) * multiple;
+            button.dataset.money = suggestion;
+            button.textContent = suggestion.toLocaleString("vi-VN");
+            button.hidden = !needed;
+        }
         $("given").placeholder = Math.max(0, total - transfer).toLocaleString(
             "vi-VN",
         );
@@ -143,9 +165,13 @@
                   .map(
                       (p, i) =>
                           "<tr><td><b>" +
-                          esc(p.label) +
+                          esc(p.name || p.label) +
                           "</b><small>" +
-                          esc(p.sku) +
+                          esc(
+                              [p.sku, p.color, p.size]
+                                  .filter(Boolean)
+                                  .join(" · "),
+                          ) +
                           '</small></td><td><div class="qtybar"><button data-step="-1" data-i="' +
                           i +
                           '">−</button><input type="number" min="1" max="' +
@@ -196,6 +222,7 @@
             )
             .join("");
         for (const k of fields) $(k).value = b[k] ?? "";
+        for (const k of moneyFields) formatMoney($(k));
         $("find").value = $("who").value = "";
         $("suggestions").hidden = $("people").hidden = true;
         draw();
@@ -334,6 +361,92 @@
         return run;
     }
     const label = (p) => [p.name, p.color, p.size].filter(Boolean).join(" · ");
+    function addProduct(p) {
+        const line = bill().lines.find((l) => l.id === p.id);
+        const available = p.stock_on_hand - p.reserved;
+        if ((line?.qty || 0) >= available)
+            return warn("Hết số lượng có thể bán.");
+        if (line) {
+            line.qty++;
+            line.available = available;
+            line.price = p.price;
+        } else bill().lines.push({ ...p, available, label: label(p), qty: 1 });
+        draw();
+    }
+    // Tách bộ chọn hàng khỏi ô quét để hai thao tác không ghi đè kết quả của nhau.
+    let page = 1,
+        requestId = 0;
+    const goods = $("goods");
+    async function loadPicker(next = 1) {
+        const id = ++requestId;
+        const query = new URLSearchParams({
+            picker: "1",
+            page: next,
+            category: $("group").value,
+            _shop: cfg.shop,
+        });
+        $("backward").disabled = $("forward").disabled = true;
+        $("position").textContent = "…";
+        if ($("add-stock")) $("add-stock").hidden = true;
+        goods.replaceChildren();
+        try {
+            const response = await fetch(cfg.products + "?" + query, {
+                headers: { Accept: "application/json" },
+            });
+            if (!response.ok || response.redirected) throw Error();
+            const result = await response.json();
+            if (id !== requestId) return;
+            page = result.current_page;
+            $("position").textContent = page + " / " + result.last_page;
+            $("backward").disabled = page === 1;
+            $("forward").disabled = page >= result.last_page;
+            if (!result.data.length) {
+                goods.textContent = "Không có sản phẩm còn hàng.";
+                if ($("add-stock")) $("add-stock").hidden = false;
+            }
+            for (const product of result.data) {
+                const button = document.createElement("button");
+                button.title = label(product);
+                const variant = [product.sku, product.color, product.size]
+                    .filter(Boolean)
+                    .join(" · ");
+                button.innerHTML =
+                    '<span data-swatch="' +
+                    esc(product.color || "") +
+                    '"></span><span class="description"><b>' +
+                    esc(product.name) +
+                    "</b><small>" +
+                    esc(variant) +
+                    '</small></span><span class="num">' +
+                    fmt(product.price) +
+                    "<small>Còn " +
+                    (product.stock_on_hand - product.reserved) +
+                    "</small></span>";
+                button.onclick = () => addProduct(product);
+                goods.append(button);
+            }
+            markColors(goods);
+        } catch {
+            if (id !== requestId) return;
+            $("position").textContent = "";
+            const retry = document.createElement("button");
+            retry.textContent = "Chưa tải được hàng. Thử lại";
+            retry.onclick = () => loadPicker(next);
+            goods.replaceChildren(retry);
+        }
+    }
+    $("group").onchange = () => loadPicker();
+    $("backward").onclick = () => loadPicker(page - 1);
+    $("forward").onclick = () => loadPicker(page + 1);
+    function expand(show) {
+        $("expand").setAttribute("aria-expanded", String(show));
+        $("quick-pick").classList.toggle("folded", !show);
+        if (show && !requestId) loadPicker();
+    }
+    $("expand").onclick = () =>
+        expand($("expand").getAttribute("aria-expanded") === "false");
+    expand(!matchMedia("(max-width:760px)").matches);
+
     const lookupProducts = lookup(
         "find",
         "suggestions",
@@ -348,19 +461,7 @@
             "</small></span><b>" +
             fmt(p.price) +
             "</b>",
-        (p) => {
-            const line = bill().lines.find((l) => l.id === p.id);
-            const available = p.stock_on_hand - p.reserved;
-            if ((line?.qty || 0) >= available)
-                return warn("Hết số lượng có thể bán.");
-            if (line) {
-                line.qty++;
-                line.available = available;
-                line.price = p.price;
-            } else
-                bill().lines.push({ ...p, available, label: label(p), qty: 1 });
-            draw();
-        },
+        addProduct,
     );
     lookup(
         "who",
@@ -384,6 +485,14 @@
     );
     for (const id of fields)
         $(id).oninput = (e) => {
+            if (moneyFields.includes(id)) {
+                const raw = e.target.value.replaceAll(".", "");
+                if (!/^\d{0,12}$/.test(raw)) {
+                    e.target.value = bill()[id] ?? "";
+                    return warn("Nhập số nguyên không âm, tối đa 12 chữ số.");
+                }
+                e.target.value = raw;
+            }
             bill()[id] = e.target.value;
             changed();
         };
@@ -399,11 +508,12 @@
                 changed();
             }),
     );
-    document.querySelectorAll("[data-money]").forEach(
+    document.querySelectorAll("[data-money],[data-round]").forEach(
         (el) =>
             (el.onclick = () => {
                 $("given").value = bill().given =
                     Number(el.dataset.money) || "";
+                formatMoney($("given"));
                 changed();
             }),
     );

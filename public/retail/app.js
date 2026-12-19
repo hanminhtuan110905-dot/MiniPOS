@@ -19,9 +19,6 @@ document.addEventListener("click", (e) => {
     if (!e.target.closest(".profile"))
         document.querySelector(".profile")?.removeAttribute("open");
 });
-const activeNav = document.querySelector("nav .current");
-if (activeNav)
-    activeNav.parentElement.scrollLeft = Math.max(0, activeNav.offsetLeft - 90);
 document.querySelectorAll('form[action$="/logout"]').forEach(
     (form) =>
         (form.onsubmit = () => {
@@ -94,7 +91,9 @@ if (variants) {
 }
 
 // Trên điện thoại mỗi dòng là một phiếu, giữ nguyên tiêu đề từ bảng.
-for (const table of document.querySelectorAll("main .table table")) {
+for (const table of document.querySelectorAll(
+    "main .table table:not(.compact)",
+)) {
     const labels = [...table.querySelectorAll("th")].map(
         (th) => th.textContent,
     );
@@ -104,3 +103,118 @@ for (const table of document.querySelectorAll("main .table table")) {
             [...tr.cells].forEach((td, i) => (td.dataset.label = labels[i]));
     }
 }
+
+const toggle = document.getElementById("nav-toggle");
+if (toggle) {
+    const nav = document.getElementById("main-menu");
+    const narrow = matchMedia("(max-width: 960px)");
+    function menu(open) {
+        document.body.classList.toggle("show-menu", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        const active = nav.querySelector(".current");
+        if (!open && narrow.matches && active) {
+            const items = [...nav.children].filter((el) =>
+                el.classList.contains("nav-item"),
+            );
+            const previous = items[Math.max(0, items.indexOf(active) - 1)];
+            nav.scrollLeft = previous.offsetLeft;
+        }
+    }
+    function closeSubmenu() {
+        const old = nav.querySelector('.nav-more[aria-expanded="true"]');
+        if (old) {
+            old.setAttribute("aria-expanded", "false");
+            old.nextElementSibling.hidden = true;
+        }
+        return old;
+    }
+    function resetMenu() {
+        closeSubmenu();
+        menu(false);
+    }
+    resetMenu();
+    narrow.addEventListener("change", resetMenu);
+    toggle.onclick = () => menu(!document.body.classList.contains("show-menu"));
+    nav.addEventListener("click", (event) => {
+        const button = event.target.closest(".nav-more");
+        const previous = closeSubmenu();
+        if (button && previous !== button) {
+            button.setAttribute("aria-expanded", "true");
+            button.nextElementSibling.hidden = false;
+        }
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        closeSubmenu()?.focus();
+        if (narrow.matches) menu(false);
+    });
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest("#nav-toggle,#main-menu")) {
+            closeSubmenu();
+            if (document.body.classList.contains("show-menu")) menu(false);
+        }
+    });
+    document.addEventListener("focusin", (e) => {
+        if (!e.target.closest(".nav-item:has(.nav-more[aria-expanded=true])"))
+            closeSubmenu();
+    });
+    const scope = document.getElementById("scope");
+    scope.onchange = () => {
+        scope.form.action = scope.value;
+        const q = scope.form.elements.q;
+        q.placeholder = [
+            "Mã đơn, tên khách, SĐT",
+            "Tên, mã SKU, màu, size",
+            "Tên khách, SĐT",
+        ][scope.selectedIndex];
+        q.focus();
+    };
+    scope.form.onsubmit = () => {
+        scope.form.action = scope.value;
+    };
+}
+
+document.querySelectorAll("[data-local-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const group = btn.closest("[data-switcher]");
+        group.querySelectorAll("[data-local-tab]").forEach((item) => {
+            const selected = item === btn;
+            item.classList.toggle("on", selected);
+            item.setAttribute("aria-pressed", String(selected));
+            document.getElementById(item.dataset.localTab).hidden = !selected;
+        });
+    });
+});
+
+// Chỉ minh họa các màu nhận biết được. Tên màu trên mã hàng luôn là thông tin chính.
+function markColors(container) {
+    const fabric = {
+        đen: "#25282f",
+        trắng: "#fff",
+        xanh: "#3975a3",
+        "xanh nhạt": "#abcde5",
+        "xanh đậm": "#163863",
+        navy: "#192f56",
+        "xanh navy": "#192f56",
+        be: "#d6be9e",
+        kem: "#f2e7d3",
+        đỏ: "#bb3540",
+        xám: "#989ca1",
+        ghi: "#767881",
+        nâu: "#855536",
+        vàng: "#eaae29",
+        hồng: "#f5b2c1",
+        tím: "#9f74b5",
+        "xanh lá": "#369664",
+        "xanh rêu": "#697454",
+        "xám đậm": "#525861",
+    };
+    for (const box of container.querySelectorAll("[data-swatch]")) {
+        const name = box.dataset.swatch.toLowerCase().trim();
+        if (Object.hasOwn(fabric, name)) {
+            box.classList.add("swatch");
+            box.style.backgroundColor = fabric[name];
+        }
+    }
+}
+markColors(document);

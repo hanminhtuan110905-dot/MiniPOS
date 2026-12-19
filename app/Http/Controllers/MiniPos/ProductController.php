@@ -25,8 +25,10 @@ class ProductController extends Controller
                 }
             });
         }
-        if ($r->filled('category')) {
-            $q->where('category', $r->string('category')->toString());
+        foreach (['category', 'color', 'size'] as $filter) {
+            if ($r->filled($filter)) {
+                $q->where($filter, $r->string($filter)->toString());
+            }
         }
         if ($r->query('filter') === 'inactive') {
             $q->where('active', false);
@@ -51,13 +53,23 @@ class ProductController extends Controller
         if ($r->expectsJson()) {
             $s->check('sell');
 
+            if ($r->boolean('picker')) {
+                return $q->where('active', true)->whereColumn('stock_on_hand', '>', 'reserved')
+                    ->orderBy('name')->orderBy('color')->orderBy('sku')
+                    ->paginate(8, ['id', 'name', 'sku', 'color', 'size', 'price', 'stock_on_hand', 'reserved']);
+            }
+
             return $q->where('active', true)->orderByRaw('case when sku = ? then 0 else 1 end', [$term])->orderBy('name')->limit(25)->get(['id', 'name', 'sku', 'color', 'size', 'price', 'stock_on_hand', 'reserved']);
         }
         $totals = (clone $q)->selectRaw('sum(stock_on_hand) as physical,sum(reserved) as held')->first();
         $products = $q->latest('id')->paginate(25)->withQueryString();
-        $categories = $s->products()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $options = [];
+        foreach (['category', 'color', 'size'] as $field) {
+            $options[$field] = $s->products()->whereNotNull($field)->where($field, '!=', '')->distinct()->orderBy($field)->pluck($field);
+        }
+        $categories = $options['category'];
 
-        return view('minipos.products', compact('products', 'stock', 'categories', 'totals'));
+        return view('minipos.products', compact('products', 'stock', 'categories', 'options', 'totals'));
     }
 
     public function card(Store $s, int $product)

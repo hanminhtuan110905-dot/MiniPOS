@@ -2,6 +2,16 @@
 
 Ứng dụng bán lẻ cho shop thời trang dùng chung kho giữa quầy và đơn giao hàng. Giao diện tiếng Việt, tiền tệ VND. Mỗi shop làm việc với một điểm bán và một kho chính.
 
+## Xem nhanh
+
+Tại quầy, nhân viên có thể tìm mã theo màu và kích cỡ, treo hóa đơn rồi mở lại, áp dụng giảm giá và thanh toán. Khi có đơn giao hàng, chọn **Đơn hàng → Chờ xuất kho** để kiểm tra các đơn đã giữ hàng.
+
+![Quầy bán hàng với giỏ hàng, chọn nhanh theo màu và size, tính tiền thừa](docs/screenshots/pos.png)
+
+**Tổng quan** tách tiền thu tại quầy và giao hàng, hiển thị đơn cần xử lý, các mã sắp hết và hàng bán chạy. Ảnh chụp sử dụng dữ liệu mẫu.
+
+![Tổng quan thu tiền, tình trạng đơn hàng và kho hàng](docs/screenshots/dashboard.png)
+
 ## Chạy trên Laravel Herd
 
 Dự án dùng Laravel 12, Blade và JavaScript thuần. Dùng PHP 8.4 hoặc 8.5 với Composer và driver PDO tương ứng. Giao diện trong `public/retail` chạy trực tiếp, không cần mở Vite.

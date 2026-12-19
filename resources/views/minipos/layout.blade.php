@@ -5,38 +5,98 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · MiniPOS</title>
-    <link rel="stylesheet" href="{{ asset('retail/style.css') }}">
-    <script defer src="{{ asset('retail/app.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('retail/style.css') }}?v=desk1">
+    <script defer src="{{ asset('retail/app.js') }}?v=desk1"></script>
     @stack('head')
 </head>
-<body class="{{ isset($store) ? 'work' : 'entry' }}">
+<body class="{{ isset($store) ? 'work' : 'entry' }} {{ request()->routeIs('pos') ? 'till' : '' }}">
 @if(isset($store))
 <header>
+    <button id="nav-toggle" aria-label="Menu" aria-controls="main-menu" class="plain"><x-i name="Menu"/></button>
     <x-brand/>
-    <nav aria-label="Chức năng">
+    <a class="shop-link" href="{{ route('shops.index') }}" title="Đổi cửa hàng">
+        <x-i name="Store"/><span>{{ $store->shop->name }}</span><x-i name="ChevronDown"/>
+    </a>
+    <form class="global" action="{{ route('orders.index') }}">
+        <select aria-label="Tìm trong" id="scope">
+            <option value="{{ route('orders.index') }}">Đơn hàng</option>
+            <option value="{{ route('products.index') }}">Sản phẩm</option>
+            @if($store->can('sell'))<option value="{{ route('customers') }}">Khách hàng</option>@endif
+        </select>
+        <input type="search" name="q" placeholder="Mã đơn, tên khách, SĐT" aria-label="Tìm nhanh" required>
+        <button class="plain" aria-label="Tìm"><x-i name="Search"/></button>
+    </form>
+    @php
+        $links = [
+            'pos' => [
+                ['Bán tại quầy', 'pos', []],
+                ['Tạo đơn COD', 'pos', ['cod'=>1]],
+            ],
+            'orders.index' => [
+                ['Tất cả đơn hàng', 'orders.index', []],
+                ['Chờ xác nhận', 'orders.index', ['status'=>'awaiting_confirmation']],
+                ['Chờ xuất kho', 'orders.index', ['status'=>'ready']],
+                ['Đã xuất kho', 'orders.index', ['status'=>'dispatched']],
+                ['Đơn còn nợ', 'orders.index', ['pay'=>'debt']],
+                ['Đã trả hàng', 'orders.index', ['status'=>'returned']],
+            ],
+            'products.index' => [
+                ['Danh sách sản phẩm', 'products.index', []],
+                ['Thêm sản phẩm', 'products.index', ['new'=>1], 'manage'],
+                ['Nhập file CSV', 'products.index', ['import'=>1], 'manage'],
+                ['Ngừng bán', 'products.index', ['filter'=>'inactive']],
+            ],
+            'inventory' => [
+                ['Tồn kho', 'inventory', []],
+                ['Đang giữ hàng', 'inventory', ['filter'=>'held']],
+                ['Sắp hết hàng', 'inventory', ['filter'=>'low']],
+                ['Hết hàng', 'inventory', ['filter'=>'empty']],
+            ],
+            'customers' => [
+                ['Danh sách khách hàng', 'customers', []],
+                ['Thêm khách hàng', 'customers', ['new'=>1]],
+            ],
+        ];
+    @endphp
+    <nav id="main-menu" aria-label="Chức năng">
         @foreach([
-            ['dashboard','Tổng quan','manage','dashboard'],
-            ['products.index','Sản phẩm',null,'products.*'],
-            ['inventory','Kho hàng',null,'inventory','card'],
-            ['orders.index','Đơn hàng',null,'orders.*'],
-            ['customers','Khách hàng','sell','customers'],
-            ['team','Cài đặt','team','team'],
+            ['dashboard','Tổng quan','manage','LayoutDashboard','dashboard'],
+            ['pos','Bán hàng','sell','ShoppingCart','pos'],
+            ['orders.index','Đơn hàng',null,'ReceiptText','orders.*'],
+            ['products.index','Sản phẩm',null,'Package','products.*','catalog.*'],
+            ['inventory','Kho hàng',null,'Warehouse','inventory','card'],
+            ['customers','Khách hàng','sell','UserRound','customers'],
+            ['team','Cài đặt','team','Settings','team'],
         ] as $menu)
-            @if(!$menu[2] || $store->can($menu[2]))
-                <a class="{{ request()->routeIs(...array_slice($menu,3)) ? 'current':'' }}" href="{{ route($menu[0]) }}">{{ $menu[1] }}</a>
-            @endif
+            @continue($menu[2] && !$store->can($menu[2]))
+            @php($active = request()->routeIs(...array_slice($menu,4)))
+            <div @class(['nav-item','current'=>$active])>
+                <a @if($active) aria-current="page" @endif href="{{ route($menu[0]) }}"><x-i :name="$menu[3]"/> {{ $menu[1] }}</a>
+                @isset($links[$menu[0]])
+                    <button class="nav-more" aria-label="Mở mục {{ $menu[1] }}" aria-controls="submenu-{{ $loop->index }}" aria-expanded="false"><x-i name="ChevronDown"/></button>
+                    <div class="submenu" id="submenu-{{ $loop->index }}" hidden>
+                        @foreach($links[$menu[0]] as $link)
+                            @continue(isset($link[3]) && !$store->can($link[3]))
+                            <a href="{{ route($link[1], $link[2]) }}">{{ $link[0] }}</a>
+                        @endforeach
+                    </div>
+                @endisset
+            </div>
         @endforeach
+        <span class="branch"><x-i name="MapPin"/> {{ $store->branch->name }}</span>
     </nav>
     <div class="tools">
         @if($store->can('sell') && !request()->routeIs('pos'))
-            <a class="btn primary" href="{{ route('pos') }}"><x-i name="Monitor"/> Bán hàng</a>
+            <a class="btn good" href="{{ route('pos') }}"><x-i name="Monitor"/> Bán tại quầy</a>
+        @elseif(request()->routeIs('pos'))
+            <a class="btn" href="{{ route('orders.index') }}"><x-i name="History"/> Đơn hàng</a>
         @endif
         <details class="profile">
-            <summary><span class="avatar">{{ mb_strtoupper(mb_substr($store->user->name,0,1)) }}</span><b>{{ $store->shop->name }}</b><x-i name="ChevronDown"/></summary>
+            <summary><span class="avatar">{{ mb_strtoupper(mb_substr($store->user->name,0,1)) }}</span><b>{{ $store->user->name }}</b><x-i name="ChevronDown"/></summary>
             <div class="dropdown">
                 <strong>{{ $store->user->name }}</strong>
                 <small>{{ $store::ROLES[$store->role] }} · {{ $store->branch->name }}</small>
-                <a href="{{ route('shops.index') }}"><x-i name="Store"/> Đổi / thêm cửa hàng</a>
+                <a href="{{ route('shops.index') }}"><x-i name="Store"/> {{ $store->shop->name }} · Đổi cửa hàng</a>
                 <form method="post" action="{{ route('logout') }}">@csrf<button class="plain danger">Đăng xuất</button></form>
             </div>
         </details>

@@ -1,7 +1,7 @@
 @extends('minipos.layout')
 @section('title','Khách hàng')
 @section('content')
-<div class="title"><h1>Khách hàng</h1><button class="good" data-dialog="customer"><x-i name="Plus"/> Thêm khách hàng</button></div>
+<div class="title"><h1>Khách hàng</h1><button class="good" data-dialog="customer" @if(request("new")) data-auto @endif><x-i name="Plus"/> Thêm khách hàng</button></div>
 <section>
     <form class="filters">
         <label class="search"><x-i name="Search"/><input type="search" name="q" value="{{ request('q') }}" placeholder="Tên hoặc số điện thoại"></label>

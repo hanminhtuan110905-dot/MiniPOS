@@ -248,4 +248,38 @@ class RetailTest extends TestCase
         $this->get('/dashboard')->assertDontSee($o->code);
         $this->assertSame(0, $this->p->fresh()->reserved);
     }
+
+    public function test_picker_only_lists_available_variants_in_current_shop_without_cost()
+    {
+        $this->item(Shop::create(['name' => 'Other']), 'OTHER');
+        $this->item($this->shop, 'HELD')->update(['reserved' => 5]);
+        $this->item($this->shop, 'OFF')->update(['active' => false]);
+        $this->role('cashier');
+        $this->getJson('/products?picker=1')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.sku', 'A')->assertJsonMissingPath('data.0.cost');
+    }
+
+    public function test_inventory_combines_filters_and_recalculates_totals()
+    {
+        $this->p->update(['color' => 'Be', 'size' => 'M', 'reserved' => 2]);
+        $this->item($this->shop, 'B')->update(['color' => 'Be', 'size' => 'L']);
+        $this->item($this->shop, 'C')->update(['color' => 'Red', 'size' => 'M']);
+        $this->get('/inventory?size=M&color=Be')->assertOk()
+            ->assertViewHas('products', fn ($rows) => $rows->total() === 1 && $rows->first()->sku === 'A')
+            ->assertViewHas('totals', fn ($row) => (int) $row->physical === 5 && (int) $row->held === 2);
+    }
+
+    public function test_dashboard_distinguishes_order_channel_and_day_of_collection()
+    {
+        $this->travelTo(now('Asia/Ho_Chi_Minh')->startOfDay()->utc()->subMinute());
+        $this->postJson('/orders', $this->cart())->assertOk();
+        $this->travel(2)->minutes();
+        $this->postJson('/orders', $this->cart(['payment_method' => 'cod', 'customer_name' => 'An', 'customer_phone' => '0900000000']))->assertOk();
+        $this->get('/dashboard?days=1')->assertOk()->assertViewHas('channels',
+            fn ($data) => $data['pos']['orders'] === 0 && $data['online']['orders'] === 1 && $data['online']['received'] === 0);
+        $this->get('/dashboard?days=7')->assertOk()->assertViewHas('channels',
+            fn ($data) => (int) $data['pos']['net'] === 700000 && $data['online']['net'] === 0);
+        $this->get('/orders?channel=online')->assertViewHas('counts', fn ($counts) => $counts->sum() === 1 && $counts->has('awaiting_confirmation'));
+        $this->travelBack();
+    }
 }

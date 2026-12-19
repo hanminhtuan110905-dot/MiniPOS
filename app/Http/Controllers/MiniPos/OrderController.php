@@ -15,18 +15,21 @@ class OrderController extends Controller
     {
         $s->check('sell');
 
-        return view('minipos.pos');
+        $groups = $s->products()->where('active', true)->whereColumn('stock_on_hand', '>', 'reserved')
+            ->whereNotNull('category')->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category');
+
+        return view('minipos.pos', compact('groups'));
     }
 
     public function index(Request $r, Store $s, ?string $queue = null)
     {
         $q = $s->orders()->with('items');
         $status = ['a' => 'ready', 'b' => 'awaiting_confirmation'][$queue] ?? $r->query('status');
-        if ($status) {
-            $q->where('status', $status);
-        }
         if ($r->filled('pay')) {
             $q->where('payment_status', $r->string('pay')->toString());
+        }
+        if (in_array($r->query('channel'), ['pos', 'online'], true)) {
+            $q->where('channel', $r->query('channel'));
         }
         if ($r->filled('customer')) {
             $q->where('customer_id', $r->integer('customer'));
@@ -35,8 +38,13 @@ class OrderController extends Controller
             $term = '%'.$r->string('q')->trim().'%';
             $q->where(fn ($b) => $b->where('code', 'like', $term)->orWhere('customer_name', 'like', $term)->orWhere('customer_phone', 'like', $term));
         }
+
+        $counts = (clone $q)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+
+        if ($status) {
+            $q->where('status', $status);
+        }
         $orders = $q->latest('id')->paginate(25)->withQueryString();
-        $counts = $s->orders()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('minipos.orders', compact('orders', 'status', 'counts'));
     }

@@ -6,15 +6,19 @@
 </div>
 <section>
 <div class="tabs">
-    <a class="{{ !$status?'on':'' }}" href="{{ route('orders.index') }}">Tất cả <small>{{ $counts->sum() }}</small></a>
+    <a class="{{ !$status?'on':'' }}" href="{{ route('orders.index',request()->only('customer','channel','pay','q')) }}">Tất cả <small>{{ $counts->sum() }}</small></a>
     @foreach(\App\Models\Order::STATES as $k=>$text)
-        <a class="{{ $status===$k?'on':'' }}" href="{{ route('orders.index',['status'=>$k]) }}">{{ $text }} <small>{{ $counts[$k]??0 }}</small></a>
+        <a class="{{ $status===$k?'on':'' }}" href="{{ route('orders.index',request()->only('customer','channel','pay','q')+['status'=>$k]) }}">{{ $text }} <small>{{ $counts[$k]??0 }}</small></a>
     @endforeach
 </div>
 <form class="filters" action="{{ route('orders.index') }}">
     @if($status)<input type="hidden" name="status" value="{{ $status }}">@endif
     @if(request('customer'))<input type="hidden" name="customer" value="{{ request()->integer('customer') }}">@endif
     <label class="search"><x-i name="Search"/><input type="search" name="q" placeholder="Mã đơn, tên khách, điện thoại" value="{{ request('q') }}"></label>
+    <select name="channel" aria-label="Kênh bán"><option value="">Tất cả kênh bán</option>
+        <option value="pos" @selected(request('channel')==='pos')>Tại quầy</option>
+        <option value="online" @selected(request('channel')==='online')>Giao hàng</option>
+    </select>
     <select name="pay" aria-label="Thanh toán"><option value="">Tất cả thanh toán</option>
     @foreach(\App\Models\Order::PAY as $k=>$label)
         <option value="{{ $k }}" @selected(request('pay')===$k)>{{ $label }}{{ $k==='paid_manual'?' (cũ)':'' }}</option>
