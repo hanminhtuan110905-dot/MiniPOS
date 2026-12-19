@@ -1,10 +1,15 @@
 @extends('minipos.layout')
 @section('title','Thẻ kho')
 @section('content')
-<div class="title"><h1>{{ $p->label }}</h1><a href="{{ route('inventory') }}">‹ Tồn kho</a></div>
-<section>
-    <h2>Thẻ kho · {{ $p->sku }} <small>{{ $store->branch->warehouse }}</small></h2>
-    <div class="totals flex">Tồn thực tế <b>{{ $p->stock_on_hand }}</b> Đang giữ <b>{{ $p->reserved }}</b> Có thể bán <b>{{ $p->available }}</b></div>
+<section class="sheet ledger">
+    <div class="report-head">
+        <h1>Thẻ kho · {{ $p->sku }} · {{ $p->label }}</h1>
+        <span class="sheet-meta"><x-i name="Warehouse"/> {{ $store->branch->warehouse }}</span>
+    </div>
+    <x-sheet-tools>
+        <a class="btn" href="{{ route('inventory') }}">‹ Tồn kho</a>
+        <span class="sheet-meta">Tồn thực tế <b>{{ $p->stock_on_hand }}</b> Đang giữ <b>{{ $p->reserved }}</b> Có thể bán <b>{{ $p->available }}</b></span>
+    </x-sheet-tools>
     @if(count($holds))
         <div class="pad flex">Đơn đang giữ
         @foreach($holds as $h)<a href="{{ route('orders.show',$h->id) }}">{{ $h->code }} ({{ $h->quantity }})</a>@endforeach
@@ -24,14 +29,14 @@
         @endforelse
         </tbody>
     </table></div><x-pager :data="$movements" label="biến động"/>
-</section>
 @if($store->can('manage'))
-<section class="pad"><details><summary>Xuất hủy hàng lỗi, hỏng hoặc thất thoát</summary>
+<div class="pad hide-print"><details><summary>Xuất hủy hàng lỗi, hỏng hoặc thất thoát</summary>
     <form action="{{ route('products.restock',$p->id) }}" class="flex" method="post">
         <x-fields/><input name="type" type="hidden" value="waste">
         <input type="number" name="quantity" placeholder="Số lượng" min="1" max="{{ $p->available }}" required><input name="note" placeholder="Lý do xuất hủy" required>
         <button class="danger" data-ask="Xác nhận trừ kho?">Xuất hủy</button>
     </form>
-</details></section>
+</details></div>
 @endif
+</section>
 @endsection

@@ -90,20 +90,6 @@ if (variants) {
     });
 }
 
-// Trên điện thoại mỗi dòng là một phiếu, giữ nguyên tiêu đề từ bảng.
-for (const table of document.querySelectorAll(
-    "main .table table:not(.compact)",
-)) {
-    const labels = [...table.querySelectorAll("th")].map(
-        (th) => th.textContent,
-    );
-    table.classList.add("responsive");
-    for (const tr of table.tBodies[0].rows) {
-        if (tr.cells.length === labels.length)
-            [...tr.cells].forEach((td, i) => (td.dataset.label = labels[i]));
-    }
-}
-
 const toggle = document.getElementById("nav-toggle");
 if (toggle) {
     const nav = document.getElementById("main-menu");

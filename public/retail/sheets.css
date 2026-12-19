@@ -1,0 +1,667 @@
+/* Một khung làm việc chung cho danh sách, chi tiết và biểu mẫu. */
+.sheet {
+    --grid: var(--line);
+    margin: 5px 6px;
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: visible;
+}
+.sheet .report-head {
+    gap: 14px;
+    padding: 20px 16px 15px;
+}
+.sheet .filters {
+    padding: 0;
+    gap: 10px;
+}
+.sheet .filters :is(select, input) {
+    max-width: 100%;
+    font-size: 13.5px;
+}
+.sheet .filters .lookup input {
+    width: 245px;
+    border: 0;
+    min-height: 32px;
+    background: transparent;
+}
+.sheet .filters label select {
+    width: 145px;
+}
+.sheet .filters > .primary {
+    height: 37px;
+    padding: 4px 19px;
+}
+.sheet .filters > a {
+    font-size: 13px;
+}
+.sheet-tools {
+    min-height: 43px;
+}
+.sheet .sheet-tools summary {
+    display: flex;
+    list-style: none;
+    color: var(--ink);
+    margin: 0;
+}
+.sheet-tools summary::-webkit-details-marker {
+    display: none;
+}
+.sheet-tools details {
+    position: relative;
+}
+.sheet-tools .report-pop {
+    z-index: 7;
+}
+.sheet .sheet-meta,
+.setup-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #536371;
+}
+.sheet .sheet-meta {
+    margin-left: auto;
+}
+.sheet-tools .sheet-meta + details {
+    margin-left: 0;
+}
+.sheet .tabs {
+    border-block: 1px solid var(--line);
+    padding: 0 5px;
+    gap: 0;
+    background: #f8f9fb;
+}
+.sheet .tabs :is(a, button) {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #354152;
+    padding: 10px 13px;
+    border-radius: 0;
+    border: 0;
+    border-right: 1px solid var(--line);
+}
+.sheet .tabs :is(a, button):is(.on, :hover) {
+    background: #eaf2fa;
+    color: #145e9f;
+    box-shadow: inset 0 -2px #2774b9;
+}
+.sheet .tabs small {
+    background: transparent;
+    color: inherit;
+    padding: 0 1px;
+}
+.sheet .table {
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto;
+}
+.sheet table {
+    font-size: 13.5px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.sheet table :is(td, th) {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+}
+.sheet table tr > :not(:first-child) {
+    border-left: 1px solid var(--line);
+}
+.sheet .table thead th {
+    background: #f6f7f9;
+    color: #27313c;
+    font-weight: 600;
+    font-size: 13px;
+    height: 43px;
+}
+.sheet .table thead tr:first-child th {
+    border-top: 1px solid var(--line);
+}
+.sheet .table .sheet-total > *,
+.sheet .table .total-line > * {
+    background: #eff3f7;
+    font-weight: 600;
+    height: 36px;
+    padding-block: 7px;
+}
+.sheet .table td b {
+    font-weight: 550;
+}
+.sheet .table td button:not(.plain, .primary) {
+    font-size: 13px;
+    min-height: 27px;
+    padding: 4px 9px;
+    font-weight: 500;
+}
+.sheet .table :is(td, th).num {
+    text-align: right;
+}
+.sheet .table .chip {
+    border: 0;
+    border-radius: 2px;
+    font-size: 12.5px;
+}
+.sheet .pager {
+    background: white;
+    color: #526171;
+    font-size: 13px;
+}
+.ledger .table {
+    max-height: max(320px, calc(100dvh - 324px));
+}
+.ledger .table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.ledger tr > :first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    box-shadow: 1px 0 var(--line);
+    z-index: 1;
+}
+.ledger tbody td:first-child {
+    background: white;
+}
+.ledger tbody tr:hover td {
+    background: #f1f7fd;
+}
+.ledger .items-grid td {
+    padding-block: 7px;
+}
+.sheet .split,
+.sheet .desk {
+    gap: 0;
+    border-top: 1px solid var(--line);
+}
+.sheet :is(.desk, .split) > section,
+.overview .latest {
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+}
+.sheet :is(.desk, .split) > section:nth-child(even) {
+    border-left: 1px solid var(--line);
+}
+.sheet h2,
+dialog h2 {
+    font-size: 14px;
+    padding: 10px 14px;
+    background: #f7f8fa;
+}
+.sheet .latest h2 {
+    background: #fff;
+}
+.sheet .summary-report .total-line td {
+    color: var(--ink);
+}
+.sheet .workline,
+.sheet .rank {
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--line);
+}
+.setup-row {
+    padding: 9px 16px;
+    gap: 15px;
+    border-top: 1px solid var(--line);
+}
+.sheet .row.big {
+    background: #eff3f7;
+    border-block: 1px solid var(--line);
+    border-radius: 0;
+}
+.sheet .row.big strong {
+    color: #172f43;
+}
+.sheet .stack label,
+.sheet .stack p {
+    font-size: 13.5px;
+}
+.sheet .stack input:not([type="checkbox"]),
+.sheet .stack select {
+    border-radius: 3px;
+}
+dialog {
+    border-radius: 3px;
+}
+dialog h2 {
+    font-size: 16px;
+}
+dialog .stack {
+    gap: 12px;
+}
+.entry {
+    display: block;
+    place-items: normal;
+    background: #edf0f4;
+}
+.entry .entry-bar {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 20px;
+    gap: 15px;
+}
+.entry-bar .brand {
+    margin-right: auto;
+}
+.entry-bar a,
+.entry-bar button {
+    color: #fff;
+}
+.entry-bar button {
+    background: none;
+    border-color: #535c68;
+    font-size: 13px;
+    min-height: 29px;
+}
+.entry main {
+    margin: 4vh auto 0;
+}
+.entry main:has(.shop-select) {
+    width: min(900px, 100%);
+}
+.entry .auth {
+    border-radius: 3px;
+    box-shadow: none;
+    padding: 0;
+}
+.auth h1 {
+    margin: 0;
+    padding: 16px 20px;
+    font-size: 17px;
+    border-bottom: 1px solid var(--line);
+}
+.auth .tabs {
+    margin: 0;
+    background: #f7f8fa;
+}
+.auth .stack {
+    padding: 20px;
+}
+.entry .primary {
+    background: var(--teal);
+}
+.auth .primary,
+.auth input {
+    min-height: 38px;
+}
+.shop-select .stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shop-select .stack input {
+    flex: 1;
+}
+.shop-select td:last-child {
+    width: 130px;
+}
+/* Quầy bán hàng dùng chung tiêu đề và lưới, giữ nút thanh toán luôn gần giỏ. */
+#pos.counter-sheet {
+    margin: 0;
+    gap: 0;
+}
+#pos > section {
+    border: none;
+    border-radius: 0;
+}
+#pos .basket {
+    border-right: 1px solid var(--line);
+}
+#pos .poshead {
+    padding: 11px 14px;
+    gap: 13px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+}
+.poshead h1 {
+    font-size: 17px;
+    margin-right: auto;
+}
+#pos .poshead .picker {
+    max-width: 490px;
+}
+#pos .poshead .search {
+    border-color: #c2cad1;
+}
+#pos .ticketbar {
+    padding: 0 12px;
+    gap: 8px;
+    background: #fff;
+    border-radius: 0;
+    height: 43px;
+    box-shadow: none;
+}
+#pos .billtabs > div {
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+}
+#pos .billtabs .picked {
+    box-shadow: inset 0 -2px #2475b9;
+    background: #eaf2fa;
+    color: #185994;
+}
+#pos .ticketbar > button {
+    min-height: 28px;
+    height: 28px;
+    align-self: center;
+    border: 1px solid #cbd1d7;
+    border-radius: 3px;
+}
+#pos #new {
+    background: var(--teal);
+    color: white;
+}
+#pos .checkout .tabs {
+    padding: 0;
+}
+#pos .checkout .tabs button {
+    background: white;
+    min-height: 43px;
+}
+#pos .checkout .tabs button.on {
+    background: #eaf2fa;
+}
+#pos #cart th {
+    text-align: center;
+}
+#pos #cart th:first-child {
+    text-align: left;
+}
+#pos #cart th.num {
+    text-align: right;
+}
+#pos #cart td b {
+    font-size: 13.5px;
+}
+#pos #cart .qtybar {
+    justify-content: flex-end;
+}
+#pos .cartmemo,
+#pos .pickerhead {
+    background: #f7f8fa;
+}
+#pos .pickerhead {
+    border-bottom: 1px solid var(--line);
+}
+#pos #goods button {
+    border-radius: 0;
+}
+#pos #finish {
+    background: var(--teal);
+    border-radius: 3px;
+}
+#pos #finish:hover {
+    background: #00695d;
+}
+@media (max-width: 1100px) {
+    .sheet .report-query {
+        margin-left: 0;
+        flex: 1 0 100%;
+    }
+    .sheet .filters .lookup {
+        flex: 1;
+    }
+    .sheet .filters .lookup input {
+        width: 100%;
+    }
+}
+@media (max-width: 960px) {
+    .sheet {
+        margin: 0;
+    }
+    .sheet .report-head {
+        padding: 14px 11px;
+    }
+    .sheet .filters {
+        width: 100%;
+        gap: 14px 9px;
+    }
+    .sheet .filters label select {
+        width: 100%;
+    }
+    .sheet .filters .lookup {
+        grid-column: 1/-1;
+    }
+    .sheet .filters a {
+        text-align: center;
+    }
+    .sheet .sheet-meta {
+        margin-left: 0;
+    }
+    .sheet .sheet-tools details {
+        margin-left: auto;
+    }
+    .sheet .tabs a {
+        font-size: 13px;
+        padding: 10px;
+    }
+    .sheet .table :is(th, td) {
+        padding: 8px;
+    }
+    .sheet .filters .period {
+        grid-column: 1/-1;
+    }
+    .sheet .tabs.product-tabs a {
+        padding: 11px 4px;
+        font-size: 12px;
+    }
+    .sheet .report-actions :is(button, .btn) {
+        font-size: 12px;
+    }
+    .sheet .report-actions {
+        gap: 6px;
+    }
+    .sheet .setup-row {
+        padding: 8px;
+    }
+    .ledger .table {
+        max-height: 55vh;
+    }
+    .shop-select .stack {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #pos .poshead .picker {
+        max-width: none;
+        order: 3;
+    }
+    #pos .poshead {
+        gap: 8px;
+    }
+    #pos .poshead #stock-note {
+        max-width: 50%;
+    }
+    #pos .poshead h1 {
+        font-size: 15px;
+    }
+}
+@media (max-width: 760px) {
+    .entry .entry-bar {
+        gap: 10px;
+        font-size: 12px;
+        padding: 0 9px;
+    }
+    .sheet .report-head h1 {
+        font-size: 16px;
+    }
+    .sheet .sheet-tools .sheet-meta {
+        order: 2;
+        flex-basis: 100%;
+    }
+    .sheet .table tr > :first-child:not([colspan]) {
+        max-width: 136px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        min-width: 87px;
+    }
+    .sheet .product-tabs {
+        justify-content: space-around;
+        padding: 0;
+    }
+    .sheet .tabs.product-tabs a {
+        padding: 10px 2px;
+        font-size: 11.5px;
+    }
+    .sheet .table {
+        font-size: 13px;
+    }
+    #pos #cart tr td {
+        border: none;
+        padding: 1px;
+    }
+    #pos #cart tr td:first-child {
+        max-width: none;
+    }
+    #pos .ticketbar {
+        padding: 0 6px;
+    }
+    #pos #stock-note {
+        display: flex;
+    }
+    #pos .checkout {
+        border-top: 1px solid var(--line);
+    }
+    .sheet .table .empty {
+        min-width: 0;
+    }
+}
+@media print {
+    @page sheet {
+        size: A4 landscape;
+        margin: 9mm;
+    }
+    .sheet:not(.invoice) {
+        page: sheet;
+    }
+    .sheet,
+    .sheet .table {
+        overflow: visible;
+        max-height: none;
+        margin: 0;
+        border: none;
+    }
+    .sheet .tabs,
+    .sheet .pager a,
+    .sheet table button {
+        display: none;
+    }
+    .sheet .table thead,
+    .ledger tr > :first-child:not([colspan]) {
+        position: static;
+    }
+    .sheet .table :is(td, th),
+    .sheet .table thead th {
+        font-size: 10px;
+        padding: 5px;
+        height: auto;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .sheet .table tr {
+        break-inside: avoid;
+    }
+    .sheet .report-head {
+        padding: 5px 0;
+    }
+    .sheet .report-head.hide-print {
+        display: none;
+    }
+    .sheet .desk {
+        display: block;
+    }
+    .sheet .desk section {
+        break-inside: avoid;
+    }
+}
+
+@media (max-width: 760px) {
+    #pos .poshead {
+        flex-wrap: wrap;
+    }
+    #pos .poshead .picker {
+        flex: 1 0 100%;
+        min-width: 0;
+    }
+    .sheet .table .orderlist tr > :first-child:not([colspan]) {
+        min-width: 128px;
+        max-width: 140px;
+        font-size: 12px;
+    }
+    .sheet .report-query:has([name="size"]) .lookup {
+        grid-column: 1/-1;
+    }
+    .sheet .report-query:has([name="size"]) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .sheet .report-query:has([name="size"]) label:not(.lookup) {
+        grid-column: span 2;
+    }
+    .sheet .report-query:has([name="size"]) :is(button, a) {
+        grid-column: span 3;
+    }
+    .sheet .report-query:has([name="size"]) select {
+        font-size: 13px;
+        padding: 0 3px;
+    }
+    .sheet .report-query:has([name="size"]) label > span {
+        left: 3px;
+    }
+    .sheet .sheet-tools .sheet-meta {
+        display: none;
+    }
+    .sheet .sheet-tools .sheet-meta:has(b) {
+        display: flex;
+    }
+    .sheet-tools {
+        gap: 5px;
+    }
+    .sheet .report-actions :is(button, .btn) {
+        padding: 4px 6px;
+    }
+    .sheet .sheet-tools [data-columns] {
+        order: 1;
+    }
+    .sheet .sheet-tools [data-print] {
+        margin-left: 0;
+    }
+}
+@media (min-width: 761px) {
+    .sheet-tools .sheet-meta {
+        order: 1;
+    }
+    .sheet .sheet-tools .sheet-meta ~ details {
+        order: 2;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .sheet .items-grid td .flex,
+    .team table .flex {
+        flex-wrap: nowrap;
+    }
+    .sheet .items-grid td:nth-child(2) {
+        min-width: 135px;
+        white-space: normal;
+    }
+    .team .table tr > :first-child:not([colspan]) {
+        min-width: 35px;
+    }
+    .team .table tr > :nth-child(2) {
+        position: sticky;
+        left: 0;
+        background: white;
+        box-shadow: 1px 0 var(--line);
+    }
+    .sheet .table .orderlist tr > :first-child:not([colspan]) {
+        min-width: 119px;
+    }
+    .entry .entry-bar .brand {
+        font-size: 16px;
+    }
+}

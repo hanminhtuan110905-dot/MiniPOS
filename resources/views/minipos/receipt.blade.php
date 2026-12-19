@@ -1,20 +1,23 @@
 @extends('minipos.layout')
 @section('title',$o->code)
 @section('content')
-<div class="title hide-print">
-    <a href="{{ route('orders.index') }}">‹ Danh sách đơn</a>
-    <div class="flex">
-        <button type="button" data-print><x-i name="Printer"/> In hóa đơn</button>
-        @if($store->can('sell'))<a class="btn primary" href="{{ route('pos') }}">Bán tiếp</a>@endif
-    </div>
+<section class="sheet invoice">
+<div class="report-head hide-print">
+    <h1>Chi tiết đơn hàng · {{ $o->code }}</h1>
+    <span class="sheet-meta"><x-i name="CalendarDays"/> {{ $o->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</span>
 </div>
+<x-sheet-tools :columns="false" :print="false">
+    <a class="btn" href="{{ route('orders.index') }}">‹ Danh sách đơn</a>
+    <button type="button" data-print><x-i name="Printer"/> In hóa đơn</button>
+    @if($store->can('sell'))<a class="btn primary" href="{{ route('pos') }}">Bán tiếp</a>@endif
+</x-sheet-tools>
 <div class="split">
 <section class="receipt">
     <div class="print-only"><strong>{{ $store->shop->name }}</strong><br>{{ $store->branch->address }}<br>{{ $store->branch->phone }}</div>
     <h2>{{ $o->code }} <x-status :order="$o"/></h2>
     <div class="row pad">
         <div><strong>{{ $o->customer_name }}</strong> {{ $o->customer_phone }}<small>{{ $o->address }}</small></div>
-        <small>{{ $o->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</small>
+        <small class="print-only">{{ $o->created_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</small>
     </div>
     <div class="table"><table><thead><tr><th>Sản phẩm</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Tổng</th></tr></thead>
     <tbody>
@@ -83,4 +86,5 @@
     </div>
 </section>
 </div>
+</section>
 @endsection

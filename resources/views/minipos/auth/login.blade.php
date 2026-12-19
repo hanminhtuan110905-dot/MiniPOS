@@ -2,7 +2,6 @@
 @section('title','Đăng nhập')
 @section('content')
 <section class="auth">
-    <x-brand/>
     <h1>Đăng nhập</h1>
     <form action="{{ route('login.submit') }}" class="stack" method="post">
         @csrf

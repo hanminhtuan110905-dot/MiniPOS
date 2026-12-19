@@ -1,14 +1,21 @@
 @extends('minipos.layout')
 @section('title','Cài đặt')
 @section('content')
-<div class="title"><h1>Cài đặt cửa hàng</h1><a href="{{ route('shops.index') }}">Quản lý cửa hàng</a></div>
+<section class="sheet team">
+<div class="report-head"><h1>Cài đặt cửa hàng</h1>
+    <a class="btn" href="{{ route('shops.index') }}"><x-i name="Store"/> Quản lý cửa hàng</a>
+</div>
 <div class="split">
 <section>
-    <h2>Nhân viên và phân quyền</h2>
-    <div class="pad stack">
-        @foreach($members as $member)
-        <div class="row">
-            <div><strong>{{ $member->name }}</strong><small>{{ $member->email }}</small></div>
+    <h2>Nhân viên và phân quyền <small>{{ $members->count() }} thành viên</small></h2>
+    <div class="table">
+        <table>
+            <thead><tr><th>#</th><th>Nhân viên</th><th>Email</th><th>Vai trò</th></tr></thead>
+            <tbody>
+            @foreach($members as $member)
+            <tr>
+                <td>{{ $loop->iteration }}</td><td>{{ $member->name }}</td><td>{{ $member->email }}</td>
+                <td>
             @if($member->pivot->role==='owner')<span class="chip">Chủ cửa hàng</span>
             @else
                 <form method="post" class="flex" action="{{ route('access',$member->id) }}">
@@ -22,10 +29,14 @@
                     <button data-ask="Cập nhật quyền của nhân viên này?">Lưu</button>
                 </form>
             @endif
-        </div>
-        @endforeach
-        <hr>
-        <strong>Mời nhân viên</strong>
+                </td>
+            </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+    <h2>Mời nhân viên</h2>
+    <div class="pad stack">
         <p>Quản lý được sửa giá và xử lý trả hàng. Thu ngân được bán và thu tiền. Thủ kho được nhập và xuất hàng.</p>
         <form method="post" class="flex" action="{{ route('invite') }}">
             <x-fields/>
@@ -53,4 +64,5 @@
     </form>
 </section>
 </div>
+</section>
 @endsection

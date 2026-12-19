@@ -612,9 +612,6 @@ h2 a {
     box-shadow: 0 12px 50px #28477812;
     border-radius: 12px;
 }
-.auth .brand {
-    font-size: 24px;
-}
 .auth h1 {
     margin: 24px 0 16px;
 }
@@ -624,17 +621,6 @@ h2 a {
 .auth .primary,
 .auth input {
     min-height: 43px;
-}
-.shopline {
-    width: 100%;
-    justify-content: flex-start;
-    text-align: left;
-    padding: 12px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-.shopline .icon:last-child {
-    margin-left: auto;
 }
 details:not(.profile) summary {
     color: var(--blue);
@@ -655,25 +641,6 @@ details[open]:not(.profile) summary {
 }
 .period {
     font-size: 13px;
-}
-.start-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-}
-.start-grid > div {
-    padding: 18px;
-    border-right: 1px solid var(--line);
-}
-.start-grid > div > .icon {
-    vertical-align: middle;
-    margin-right: 8px;
-    color: var(--blue);
-    width: 21px;
-    height: 21px;
-}
-.start-grid p {
-    margin: 8px 0 14px;
-    max-width: 45ch;
 }
 .desk {
     display: grid;
@@ -1275,18 +1242,6 @@ dialog::backdrop {
     .desk {
         grid-template-columns: minmax(0, 1fr);
     }
-    .start-grid {
-        grid-template-columns: 1fr;
-    }
-    .start-grid > div {
-        padding: 12px;
-        border-bottom: 1px solid var(--line);
-    }
-    .start-grid p {
-        max-width: none;
-        margin: 5px 0 8px;
-    }
-
     .split {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1464,58 +1419,6 @@ dialog::backdrop {
     }
 }
 @media screen and (max-width: 760px) {
-    .responsive,
-    .responsive tbody {
-        display: block;
-    }
-    .responsive thead {
-        display: none;
-    }
-    .responsive tr {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        padding: 12px;
-        gap: 9px 14px;
-        border-bottom: 1px solid var(--line);
-    }
-    .responsive tr:last-child {
-        border: 0;
-    }
-    .responsive td {
-        display: block;
-        border: 0;
-        padding: 0;
-        white-space: normal;
-        font-size: 14px;
-        text-align: left;
-        overflow-wrap: anywhere;
-    }
-    .responsive td[colspan],
-    .responsive td[data-label=""],
-    .responsive td[data-label="Thao tác"] {
-        grid-column: 1/-1;
-    }
-    .responsive td[data-label]:not([data-label=""])::before {
-        display: block;
-        content: attr(data-label);
-        font-size: 11.5px;
-        color: var(--gray);
-        margin-bottom: 3px;
-    }
-    .responsive td[data-label="Có thể bán"] {
-        background: #edf8f3;
-        border-radius: 4px;
-        padding: 5px 8px;
-    }
-    .responsive td .flex {
-        gap: 7px;
-    }
-    .responsive tr:hover {
-        background: white;
-    }
-    .responsive td:empty {
-        display: none;
-    }
     .dropdown {
         max-width: 85vw;
     }
@@ -2014,111 +1917,11 @@ dialog::backdrop {
     #quick button {
         min-height: 35px;
     }
-    .items-grid.responsive tr {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-template-areas: "name name price" "sku color size" "physical held available" "actions actions actions";
-        gap: 6px;
-    }
-    .items-grid.responsive tr:has(td[data-label="Giá vốn (₫)"]) {
-        grid-template-areas: "name name price" "sku color size" "physical held available" "actions actions cost";
-    }
-    .items-grid.responsive td {
-        padding: 0;
-        font-size: 13px;
-        align-self: center;
-    }
-    .items-grid.responsive td[data-label="Mã SKU"] {
-        grid-area: sku;
-    }
-    .items-grid.responsive td[data-label="Màu sắc"] {
-        grid-area: color;
-    }
-    .items-grid.responsive td[data-label="Size"] {
-        grid-area: size;
-        text-align: right;
-    }
-    .items-grid.responsive td[data-label="Sản phẩm"] {
-        grid-area: name;
-        font-size: 15px;
-    }
-    .items-grid.responsive td[data-label="Giá vốn (₫)"] {
-        grid-area: cost;
-        text-align: right;
-        color: var(--gray);
-        font-size: 12px;
-    }
-    .items-grid.responsive td[data-label="Giá bán (₫)"] {
-        grid-area: price;
-        font-size: 14px;
-        text-align: right;
-        font-weight: 600;
-    }
-    .items-grid.responsive td[data-label="Giá bán (₫)"]::after {
-        content: " ₫";
-    }
-    .items-grid.responsive td[data-label="Tồn"] {
-        grid-area: physical;
-    }
-    .items-grid.responsive td[data-label="Đang giữ"] {
-        grid-area: held;
-    }
-    .items-grid.responsive td[data-label="Có thể bán"] {
-        grid-area: available;
-        text-align: right;
-        background: none;
-    }
-    .items-grid.responsive td[data-label="Thao tác"] {
-        grid-area: actions;
-    }
-    .items-grid.responsive
-        td:is(
-            [data-label="Mã SKU"],
-            [data-label="Màu sắc"],
-            [data-label="Giá bán (₫)"],
-            [data-label="Sản phẩm"],
-            [data-label="Thao tác"]
-        )::before,
-    .items-grid.responsive td small {
-        display: none;
-    }
-    .items-grid.responsive td[data-label="Size"]::before {
-        display: inline;
-        margin-right: 4px;
-    }
-    .items-grid.responsive td[data-label="Thao tác"] .flex {
-        gap: 5px;
-        font-size: 12px;
-    }
-    .items-grid td button {
-        min-height: 34px;
-    }
-    .items-grid.responsive
-        td:is(
-            [data-label="Tồn"],
-            [data-label="Đang giữ"],
-            [data-label="Có thể bán"]
-        ) {
-        border-top: 1px solid #e9eef3;
-        padding-top: 5px;
-        font-size: 14px;
-    }
     .till main {
         padding: 8px;
     }
 }
 
-@media (max-width: 365px) {
-    .items-grid.responsive tr:has(td[data-label="Giá vốn (₫)"]) {
-        grid-template-areas: "name name price" "sku color size" "physical held available" "cost cost cost" "actions actions actions";
-    }
-    .items-grid.responsive td[data-label="Giá vốn (₫)"] {
-        text-align: left;
-    }
-    .items-grid.responsive td[data-label="Giá vốn (₫)"]::before {
-        display: inline;
-        margin-right: 6px;
-    }
-}
 @media (min-width: 961px) and (max-height: 749px) {
     #cart td {
         padding-block: 5px;

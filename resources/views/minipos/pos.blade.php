@@ -1,22 +1,23 @@
 @extends('minipos.layout')
 @section('title','Bán hàng tại quầy')
 @push('head')
-<script defer src="{{ asset('retail/pos.js') }}?v=desk1"></script>
+<script defer src="{{ asset('retail/pos.js') }}?v=grid3"></script>
 @endpush
 @section('content')
-<div id="pos" data-shop="{{ $store->id }}" data-user="{{ $store->user->id }}" data-max="{{ $store->maxDiscount() }}" data-products="{{ route('products.index') }}" data-customers="{{ route('customers') }}" data-orders="{{ route('orders.store') }}">
+<div class="sheet counter-sheet" id="pos" data-shop="{{ $store->id }}" data-user="{{ $store->user->id }}" data-max="{{ $store->maxDiscount() }}" data-products="{{ route('products.index') }}" data-customers="{{ route('customers') }}" data-orders="{{ route('orders.store') }}">
     <section class="basket">
-        <div class="ticketbar">
-            <div id="bills" class="billtabs"></div>
-            <button id="new" title="Treo đơn, mở hóa đơn mới (F10)" aria-label="Hóa đơn mới"><x-i name="Plus"/></button>
-            <button id="hold"><x-i name="History"/> Treo đơn</button>
-        </div>
         <div class="poshead">
+            <h1>Bán hàng</h1>
             <div class="picker">
                 <label class="search"><x-i name="Barcode"/><input id="find" placeholder="Quét mã hoặc tìm sản phẩm (F2)" type="search" autocomplete="off" autofocus></label>
                 <div id="suggestions" class="suggest" hidden></div>
             </div>
             <small id="stock-note"><x-i name="Warehouse"/> {{ $store->branch->warehouse }}</small>
+        </div>
+        <div class="ticketbar">
+            <div id="bills" class="billtabs"></div>
+            <button id="new" class="primary" title="Treo đơn, mở hóa đơn mới (F10)" aria-label="Hóa đơn mới"><x-i name="Plus"/></button>
+            <button id="hold"><x-i name="History"/> Treo đơn</button>
         </div>
         <div id="cart" class="table"></div>
         <div class="cartmemo">

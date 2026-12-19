@@ -23,7 +23,17 @@ class OrderController extends Controller
 
     public function index(Request $r, Store $s, ?string $queue = null)
     {
+        $r->validate([
+            'from' => 'nullable|date_format:Y-m-d',
+            'to' => ['nullable', 'date_format:Y-m-d', Rule::when($r->filled('from'), 'after_or_equal:from')],
+        ], ['to.after_or_equal' => 'Ngày kết thúc phải từ ngày bắt đầu trở đi.']);
         $q = $s->orders()->with('items');
+        if ($r->filled('from')) {
+            $q->where('created_at', '>=', $r->date('from', '!Y-m-d', 'Asia/Ho_Chi_Minh')->utc());
+        }
+        if ($r->filled('to')) {
+            $q->where('created_at', '<', $r->date('to', '!Y-m-d', 'Asia/Ho_Chi_Minh')->addDay()->utc());
+        }
         $status = ['a' => 'ready', 'b' => 'awaiting_confirmation'][$queue] ?? $r->query('status');
         if ($r->filled('pay')) {
             $q->where('payment_status', $r->string('pay')->toString());

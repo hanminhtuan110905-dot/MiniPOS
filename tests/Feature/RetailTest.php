@@ -316,4 +316,19 @@ class RetailTest extends TestCase
         $this->get($url)->assertSessionHasErrors('staff');
         $this->actingAs($collector)->withSession(['shop_id' => $this->shop->id])->get('/reports/staff?export=csv')->assertForbidden();
     }
+
+    public function test_order_filters_use_local_calendar_dates_and_preserve_the_period()
+    {
+        $this->postJson('/orders', $this->cart())->assertOk();
+        $order = Order::first();
+        $url = '/orders?from=2026-03-01&to=2026-03-01';
+        foreach (['2026-02-28 17:00:00', '2026-03-01 16:59:59'] as $time) {
+            $order->update(['created_at' => $time]);
+            $this->get($url)->assertOk()->assertSee($order->code)->assertSee('from=2026-03-01');
+        }
+        $order->update(['created_at' => '2026-03-01 17:00:00']);
+        $this->get($url)->assertOk()->assertDontSee($order->code);
+        $this->get('/orders?to=2026-03-02')->assertOk()->assertSee($order->code);
+        $this->get('/orders?from=2026-03-02&to=2026-03-01')->assertSessionHasErrors('to');
+    }
 }

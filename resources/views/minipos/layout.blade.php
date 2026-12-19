@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · MiniPOS</title>
-    <link rel="stylesheet" href="{{ asset('retail/style.css') }}?v=grid2">
-    <link rel="stylesheet" href="{{ asset('retail/workspace.css') }}?v=grid2">
-    <script defer src="{{ asset('retail/app.js') }}?v=grid2"></script>
+    <link rel="stylesheet" href="{{ asset('retail/style.css') }}?v=grid3">
+    <link rel="stylesheet" href="{{ asset('retail/workspace.css') }}?v=grid3">
+    <script defer src="{{ asset('retail/app.js') }}?v=grid3"></script>
+    <link rel="stylesheet" href="{{ asset('retail/sheets.css') }}?v=grid3">
+    <script defer src="{{ asset('retail/sheets.js') }}?v=grid3"></script>
     @stack('head')
 </head>
 <body class="{{ isset($store) ? 'work' : 'entry' }} {{ request()->routeIs('pos') ? 'till' : '' }}">
@@ -108,6 +110,16 @@
             </div>
         </details>
     </div>
+</header>
+@else
+<header class="entry-bar">
+    <x-brand/>
+    @auth
+        <form method="post" action="{{ route('logout') }}">@csrf<button>Đăng xuất</button></form>
+    @else
+        <a href="{{ route('login') }}">Đăng nhập</a>
+        <a href="{{ route('register') }}">Tạo tài khoản</a>
+    @endauth
 </header>
 @endif
 <main>

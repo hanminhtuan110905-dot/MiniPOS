@@ -2,7 +2,6 @@
 @section('title','Đăng ký')
 @section('content')
 <section class="auth">
-    <x-brand/>
     <h1>Tạo tài khoản</h1>
     <div class="tabs">
         <a class="{{ request('join')?'':'on' }}" href="{{ route('register') }}">Chủ cửa hàng</a>

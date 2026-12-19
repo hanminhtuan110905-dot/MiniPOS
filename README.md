@@ -4,7 +4,17 @@
 
 ## Xem nhanh
 
-**Báo cáo → Doanh thu theo nhân viên** cho chủ cửa hàng và quản lý. Chọn khoảng ngày, kênh bán và nhân viên, sau đó bấm **Lọc**. Có thể sắp xếp, ẩn cột, in và xuất CSV. Ảnh minh họa dùng dữ liệu mẫu.
+Các màn hình quản lý dùng menu ngang. Bộ lọc nằm ở đầu danh sách, các thao tác thêm, nhập và in ở ngay dưới. Nút bảng bên phải cho phép chọn cột. Trên điện thoại, vuốt ngang để xem thêm cột. Ảnh bên dưới dùng dữ liệu mẫu.
+
+**Đơn hàng** lọc theo ngày lập (giờ Việt Nam), kênh bán và thanh toán. Dòng tổng trang bỏ qua đơn đã hủy. Khi mở từ Tổng quan, danh sách giữ khoảng ngày đang xem.
+
+![Danh sách đơn hàng và các trạng thái xử lý](docs/screenshots/orders.png)
+
+**Kho hàng** hiển thị tổng tồn thực tế, số đã giữ và số có thể bán trên tất cả các trang khớp bộ lọc. Chọn mã SKU để xem thẻ kho.
+
+![Tra tồn theo mã, nhóm hàng, màu và kích cỡ](docs/screenshots/inventory.png)
+
+**Báo cáo → Doanh thu theo nhân viên** cho chủ cửa hàng và quản lý. Chọn khoảng ngày, kênh bán và nhân viên, sau đó bấm **Lọc**. Có thể sắp xếp, ẩn cột, in và xuất CSV.
 
 ![Báo cáo theo nhân viên, doanh thu sau trả và các phương thức thanh toán](docs/screenshots/staff.png)
 

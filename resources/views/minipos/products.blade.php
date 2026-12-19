@@ -1,44 +1,47 @@
 @extends('minipos.layout')
 @section('title',$stock?'Kho hàng':'Sản phẩm')
 @section('content')
-<div class="title">
-    <h1>{{ $stock?'Tồn kho':'Sản phẩm' }}</h1>
-    <div class="flex">
-        @if($stock)<span class="flex"><x-i name="Warehouse"/> {{ $store->branch->warehouse }}</span>@endif
-        @if($store->can('manage') && !$stock)
-            <button data-dialog="csv" @if(request("import")) data-auto @endif>Nhập CSV</button>
+<section class="sheet ledger">
+    <div class="report-head">
+        <h1>{{ $stock?'Tồn kho':'Sản phẩm' }}</h1>
+        <form class="filters report-query hide-print">
+            @if(request('filter'))<input name="filter" type="hidden" value="{{ request('filter') }}">@endif
+            <label class="lookup"><span>Tìm kiếm</span><input type="search" name="q" placeholder="Tên sản phẩm, mã SKU" value="{{ request('q') }}"></label>
+            @foreach(['category'=>'Nhóm hàng','color'=>'Màu sắc','size'=>'Kích cỡ'] as $key=>$label)
+                <label><span>{{ $label }}</span>
+                    <select name="{{ $key }}" aria-label="{{ $label }}">
+                        <option value="">Tất cả</option>
+                        @foreach($options[$key] as $item)<option @selected(request($key)===$item)>{{ $item }}</option>@endforeach
+                    </select>
+                </label>
+            @endforeach
+            <button class="primary">Lọc</button><a href="{{ url()->current() }}">Xóa lọc</a>
+        </form>
+    </div>
+    <x-sheet-tools>
+        @if($store->can('manage'))
+            <button class="primary" data-dialog="product" @if(request('new')) data-auto @endif><x-i name="Plus"/> Thêm sản phẩm</button>
+            <button data-dialog="csv" @if(request("import")) data-auto @endif><x-i name="History"/> Nhập CSV</button>
             <a href="{{ route('catalog.csv',request()->only('filter','category','color','size','q')) }}" class="btn"><x-i name="Download"/> Xuất CSV</a>
         @endif
-        @if($store->can('manage'))<button class="good" data-dialog="product" @if(request('new')) data-auto @endif><x-i name="Plus"/> Thêm sản phẩm</button>@endif
-    </div>
-</div>
-<section>
+        <span class="sheet-meta"><x-i name="Warehouse"/> {{ $store->branch->warehouse }}</span>
+    </x-sheet-tools>
     <div class="tabs product-tabs">
         @foreach([''=>'Đang bán','held'=>'Đang giữ','low'=>'Sắp hết','empty'=>'Hết hàng','inactive'=>'Ngừng bán'] as $k=>$name)
         <a class="{{ request('filter','')===$k?'on':'' }}" href="{{ request()->fullUrlWithQuery(['filter'=>$k?:null,'page'=>null]) }}">{{ $name }}</a>
         @endforeach
     </div>
-    <form class="filters">
-        @if(request('filter'))<input name="filter" type="hidden" value="{{ request('filter') }}">@endif
-        <label class="search"><x-i name="Search"/><input type="search" name="q" placeholder="Tên sản phẩm, mã SKU" value="{{ request('q') }}"></label>
-        @foreach(['category'=>'Nhóm hàng','color'=>'Màu sắc','size'=>'Kích cỡ'] as $key=>$label)
-            @if($options[$key]->isNotEmpty() || request()->filled($key))
-                <select name="{{ $key }}" aria-label="{{ $label }}">
-                    <option value="">{{ $label }}</option>
-                    @foreach($options[$key] as $item)<option @selected(request($key)===$item)>{{ $item }}</option>@endforeach
-                </select>
-            @endif
-        @endforeach
-        <button class="primary"><x-i name="Filter"/> Lọc</button><a href="{{ url()->current() }}">Xóa lọc</a>
-    </form>
-    @if($stock)
-        <div class="totals flex">Tồn thực tế <b>{{ (int)$totals->physical }}</b> Đang giữ <b>{{ (int)$totals->held }}</b> Có thể bán <b class="green">{{ $totals->physical-$totals->held }}</b></div>
-    @endif
     <div class="table">
     <table class="items-grid">
         <thead><tr><th>Mã SKU</th><th>Sản phẩm</th><th>Màu sắc</th><th>Size</th>
             @if($store->can('manage'))<th class="num">Giá vốn (₫)</th>@endif
-            <th class="num">Giá bán (₫)</th><th class="num">Tồn</th><th class="num">Đang giữ</th><th class="num">Có thể bán</th><th>Thao tác</th>
+            <th class="num">Giá bán (₫)</th><th class="num">Tồn thực tế</th><th class="num">Đang giữ</th><th class="num">Có thể bán</th><th>Thao tác</th>
+        </tr>
+        <tr class="sheet-total">
+            <th>Tổng</th><td>{{ $products->total() }} mã hàng</td><td></td><td></td>
+            @if($store->can('manage'))<td></td>@endif
+            <td></td><td class="num">{{ (int)$totals->physical }}</td><td class="num">{{ (int)$totals->held }}</td>
+            <td class="num">{{ $totals->physical-$totals->held }}</td><td></td>
         </tr></thead>
         <tbody>
         @forelse($products as $p)

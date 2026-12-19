@@ -1,15 +1,27 @@
 @extends('minipos.layout')
 @section('title','Khách hàng')
 @section('content')
-<div class="title"><h1>Khách hàng</h1><button class="good" data-dialog="customer" @if(request("new")) data-auto @endif><x-i name="Plus"/> Thêm khách hàng</button></div>
-<section>
-    <form class="filters">
-        <label class="search"><x-i name="Search"/><input type="search" name="q" value="{{ request('q') }}" placeholder="Tên hoặc số điện thoại"></label>
-        <label class="flex"><input name="debt" type="checkbox" value="1" @checked(request('debt'))> Còn nợ</label>
-        <button class="primary">Lọc</button><a href="{{ route('customers') }}">Xóa lọc</a>
-    </form>
+<section class="sheet ledger">
+    <div class="report-head">
+        <h1>Khách hàng</h1>
+        <form class="filters report-query hide-print">
+            <label class="lookup"><span>Tìm kiếm</span><input type="search" name="q" value="{{ request('q') }}" placeholder="Tên hoặc số điện thoại"></label>
+            <label><span>Công nợ</span>
+                <select name="debt"><option value="">Tất cả</option><option value="1" @selected(request('debt'))>Còn nợ</option></select>
+            </label>
+            <button class="primary">Lọc</button><a href="{{ route('customers') }}">Xóa lọc</a>
+        </form>
+    </div>
+    <x-sheet-tools>
+        <button class="primary" data-dialog="customer" @if(request("new")) data-auto @endif><x-i name="Plus"/> Thêm khách hàng</button>
+        <a class="btn" href="{{ route('orders.index',['pay'=>'debt']) }}"><x-i name="Wallet"/> Đơn còn nợ</a>
+    </x-sheet-tools>
     <div class="table"><table>
-        <thead><tr><th>Khách hàng</th><th>Điện thoại</th><th>Địa chỉ</th><th>Ghi chú</th><th class="num">Đơn hàng</th><th class="num">Còn nợ (₫)</th><th></th></tr></thead>
+        <thead><tr><th>Khách hàng</th><th>Điện thoại</th><th>Địa chỉ</th><th>Ghi chú</th><th class="num">Đơn hàng</th><th class="num">Còn nợ (₫)</th><th>Thao tác</th></tr>
+        <tr class="sheet-total"><th>Tổng trang</th><td>{{ $customers->count() }} khách</td><td></td><td></td>
+            <td class="num">{{ $customers->getCollection()->sum('orders_count') }}</td>
+            <td class="num">{{ number_format($customers->getCollection()->sum('orders_sum_debt'),0,',','.') }}</td><td></td>
+        </tr></thead>
         <tbody>
         @forelse($customers as $c)
             <tr><td><a href="{{ route('orders.index',['customer'=>$c->id]) }}">{{ $c->name }}</a></td><td>{{ $c->phone }}</td><td>{{ $c->address }}</td><td>{{ $c->note }}</td>
